@@ -1,8 +1,8 @@
 #!/bin/sh
-# fix ownership so the app can write its data dirs
+# refresh LaunchServices icon cache as user mobile (iOS 6 uicache has no -a flag)
+su mobile -c /usr/bin/uicache 2>/dev/null || /usr/bin/uicache 2>/dev/null || true
 chown -R root:wheel /Applications/mclauncher.app 2>/dev/null || true
-chmod 6755 /Applications/mclauncher.app/mclauncher 2>/dev/null || true
+chmod 755 /Applications/mclauncher.app/mclauncher 2>/dev/null || true
 mkdir -p /var/mobile/Library/mclauncher/config /var/mobile/Library/mclauncher/packs /var/mobile/DataPacks
 chown -R mobile:mobile /var/mobile/Library/mclauncher /var/mobile/DataPacks
-/usr/bin/uicache -a 2>/dev/null || true
 exit 0
