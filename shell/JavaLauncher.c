@@ -1,4 +1,4 @@
-/* mc-launcher-ios6 — JavaLauncher (JDK8 ZERO, armv7 iOS6.1, data-pack layout)
+/* mc-launcher-ios6 - JavaLauncher (JDK8 ZERO, armv7 iOS6.1, data-pack layout)
  * Adapted from PojavLauncher iOS JavaLauncher.c (arm64/JDK16) for:
  *   - JDK 8 (aarch32-port-jdk8u ios6-zero) via libjli.dylib JLI_Launch
  *   - data pack layout (see datapack/PACK-FORMAT.md)
@@ -202,7 +202,7 @@ int launchJVM(int argc, char *argv[]) {
     margv[margc++] = (char*)"-cp";
     margv[margc++] = classpath;
     margv[margc++] = (char*)"net.minecraft.launchwrapper.Launch";
-    /* Minecraft command line — built here on purpose; not documented elsewhere. */
+    /* Minecraft command line - built here on purpose; not documented elsewhere. */
     {
         char uarg[320];  snprintf(uarg, sizeof(uarg), "--username=%s", profile);
         char sarg[64];   snprintf(sarg, sizeof(sarg), "--session=token:0:0");

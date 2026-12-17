@@ -55,7 +55,7 @@ jobs:
             lipo -info shell/mclauncher.app/mclauncher
             otool -l shell/mclauncher.app/mclauncher | grep -A3 LC_VERSION_MIN_IPHONEOS || true
             if command -v ldid >/dev/null 2>&1; then ldid -e shell/mclauncher.app/mclauncher | head -20; \
-              else echo "(unsigned in CI — AppSync handles on-device; sign with ldid before manual use)"; fi
+              else echo "(unsigned in CI - AppSync handles on-device; sign with ldid before manual use)"; fi
             echo "=== deb ==="
             STAGE=/tmp/deb-stage
             rm -rf $STAGE && mkdir -p $STAGE/mclauncher/DEBIAN $STAGE/mclauncher/Applications

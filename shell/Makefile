@@ -6,7 +6,7 @@
 #   make deb        -> ../deb/com.qw.mclauncher_0.2.0_iphoneos-arm.deb
 #
 IOSCC := $(abspath ../tools/ios-cc)
-# ldid vendored in-repo (ProcursusTeam/ldid v2.1.5-procursus8 macosx x64) — no brew, no network.
+# ldid vendored in-repo (ProcursusTeam/ldid v2.1.5-procursus8 macosx x64) - no brew, no network.
 # CI does `chmod +x tools/ldid.macosx-x64`. Fallback to PATH ldid if the vendored file is absent.
 LDID := $(or $(wildcard ../tools/ldid.macosx-x64),$(shell command -v ldid 2>/dev/null))
 SDK     ?= $(IOS_SDK)

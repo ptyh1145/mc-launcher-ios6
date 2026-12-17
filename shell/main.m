@@ -1,4 +1,4 @@
-/* mc-launcher-ios6 — UIKit entry (iOS 6.1). Console build uses main.c instead. */
+/* mc-launcher-ios6 - UIKit entry (iOS 6.1). Console build uses main.c instead. */
 #import <UIKit/UIKit.h>
 #import "AppDelegate.h"
 

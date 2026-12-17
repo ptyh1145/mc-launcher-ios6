@@ -1,4 +1,4 @@
-/* HomeViewController — iOS 6.1 compatible, programmatic frames only.
+/* HomeViewController - iOS 6.1 compatible, programmatic frames only.
  * Layout: pack list, profile name, memory (user-adjustable), JVM args, launch button. */
 #import "HomeViewController.h"
 
@@ -46,7 +46,7 @@ static void WriteCfg(NSString *file, NSString *text) {
     title.textAlignment = NSTextAlignmentCenter;
     [self.view addSubview:title];
 
-    [self addSectionLabel:@"数据包" y:50];
+    [self addSectionLabel:@"Data Packs" y:50];
     _packList = [[UITableView alloc] initWithFrame:CGRectMake(12, 74, W - 24, 110)
                                              style:UITableViewStylePlain];
     _packList.dataSource = self;
@@ -55,12 +55,12 @@ static void WriteCfg(NSString *file, NSString *text) {
     [self.view addSubview:_packList];
     [self scanPacks];
 
-    [self addSectionLabel:@"昵称" y:192];
+    [self addSectionLabel:@"Nickname" y:192];
     _nameField = [self makeField:CGRectMake(12, 216, W - 24, 36) placeholder:@"Player"];
     _nameField.text = ReadCfg(@"username.txt") ?: @"";
     [self.view addSubview:_nameField];
 
-    [self addSectionLabel:@"内存 (MB)" y:260];
+    [self addSectionLabel:@"Memory (MB)" y:260];
     int saved = [ReadCfg(@"mem-mb.txt") intValue];
     if (saved < 32) saved = 112;
     _memSlider = [[UISlider alloc] initWithFrame:CGRectMake(12, 288, W - 130, 30)];
@@ -75,7 +75,7 @@ static void WriteCfg(NSString *file, NSString *text) {
     _memLabel.text = [NSString stringWithFormat:@"%d MB", saved];
     [self.view addSubview:_memLabel];
 
-    [self addSectionLabel:@"JVM 参数（每行一个）" y:326];
+    [self addSectionLabel:@"JVM args (one per line)" y:326];
     _jvmField = [[UITextField alloc] initWithFrame:CGRectMake(12, 350, W - 24, 60)];
     _jvmField.backgroundColor = [UIColor colorWithRed:0.16 green:0.16 blue:0.18 alpha:1.0];
     _jvmField.textColor = [UIColor whiteColor];
@@ -88,7 +88,7 @@ static void WriteCfg(NSString *file, NSString *text) {
     _launchButton.frame = CGRectMake(12, 424, W - 24, 44);
     _launchButton.backgroundColor = [UIColor colorWithRed:0.20 green:0.45 blue:0.22 alpha:1.0];
     _launchButton.titleLabel.font = [UIFont boldSystemFontOfSize:17];
-    [self setLaunchTitle:@"启动游戏" enabled:YES];
+    [self setLaunchTitle:@"Launch" enabled:YES];
     [_launchButton addTarget:self action:@selector(launchTapped)
             forControlEvents:UIControlEventTouchUpInside];
     [self.view addSubview:_launchButton];
@@ -99,7 +99,7 @@ static void WriteCfg(NSString *file, NSString *text) {
     _logView.backgroundColor = [UIColor colorWithRed:0.07 green:0.07 blue:0.08 alpha:1.0];
     _logView.textColor = [UIColor colorWithRed:0.75 green:0.85 blue:0.75 alpha:1.0];
     [self.view addSubview:_logView];
-    [self appendLog:@"就绪。把 pack.zip 放进 /var/mobile/DataPacks 后点上面列表刷新。"];
+    [self appendLog:@"Ready. Put pack.zip in /var/mobile/DataPacks, then pick it below."];
 }
 
 - (void)addSectionLabel:(NSString *)text y:(CGFloat)y {
@@ -156,12 +156,12 @@ static void WriteCfg(NSString *file, NSString *text) {
     WriteCfg(@"jvm-args.txt", _jvmField.text);
     NSString *sel = ReadCfg(@"selected-pack.txt");
     if (!sel || sel.length == 0) {
-        [self appendLog:@"先在列表里选一个数据包"];
+        [self appendLog:@"Select a data pack first"];
         return;
     }
     _running = YES;
-    [self setLaunchTitle:@"启动中…" enabled:NO];
-    [self appendLog:@"正在拉起 JVM…"];
+    [self setLaunchTitle:@"Launching..." enabled:NO];
+    [self appendLog:@"Starting JVM..."];
     NSString *name = sel;
     int mem = (int)(_memSlider.value + 0.5f);
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
@@ -171,8 +171,8 @@ static void WriteCfg(NSString *file, NSString *text) {
         int rc = launchJVM(0, NULL);
         dispatch_async(dispatch_get_main_queue(), ^{
             _running = NO;
-            [self setLaunchTitle:@"启动游戏" enabled:YES];
-            [self appendLog:[NSString stringWithFormat:@"JVM 退出，返回码 %d（日志见 /var/mobile/Library/mclauncher/latestlog.txt）", rc]];
+            [self setLaunchTitle:@"Launch" enabled:YES];
+            [self appendLog:[NSString stringWithFormat:@"JVM exited, rc=%d (log: /var/mobile/Library/mclauncher/latestlog.txt)", rc]];
         });
     });
 }
@@ -204,8 +204,8 @@ static void WriteCfg(NSString *file, NSString *text) {
 - (void)tableView:(UITableView *)tv didSelectRowAtIndexPath:(NSIndexPath *)ip {
     NSString *name = _packs[ip.row];
     WriteCfg(@"selected-pack.txt", name);
-    [self appendLog:[NSString stringWithFormat:@"已选数据包：%@", name]];
-    [self appendLog:@"（导入了新 pack.zip 的话，重启启动器生效——解包由 shell 完成）"];
+    [self appendLog:[NSString stringWithFormat:@"Selected pack: %@", name]];
+    [self appendLog:@"(New pack.zip takes effect after launcher restart - unpack handled by shell)"];
 }
 
 - (BOOL)textFieldShouldReturn:(UITextField *)f { [f resignFirstResponder]; return YES; }

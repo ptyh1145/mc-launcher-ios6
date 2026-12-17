@@ -1,5 +1,5 @@
 #!/bin/bash
-# ios-cxx — C++ variant of ios-cc: adds libc++ headers from the HOST macOS SDK
+# ios-cxx - C++ variant of ios-cc: adds libc++ headers from the HOST macOS SDK
 # (the stripped iOS 6.1 SDK has no usr/include/c++/v1; C headers/libs still come from the iOS sysroot).
 set -u
 IOS_SDK="${IOS_SDK:?set IOS_SDK to the iPhoneOS6.1.sdk dir}"

@@ -1,4 +1,4 @@
-/* mc-launcher-ios6 — console entry for device bring-up.
+/* mc-launcher-ios6 - console entry for device bring-up.
  * UI/UIKit integration comes later; this binary proves the chain:
  * shell -> libjli.dylib -> JVM -> launchwrapper -> MC. */
 #include <stdio.h>

@@ -1,5 +1,5 @@
 #!/bin/bash
-# ios-cc — standalone armv7/iOS6.1 cross wrapper (extracted from aarch32-port-jdk8u build-zero-ios6-v3.sh).
+# ios-cc - standalone armv7/iOS6.1 cross wrapper (extracted from aarch32-port-jdk8u build-zero-ios6-v3.sh).
 # Env: IOS_SDK (path to iPhoneOS6.1.sdk), CLANG (optional, default: xcrun macosx clang).
 # Strips any -mmacosx-version-min injected by makefiles, pins armv7s Mach-O tag + A4-safe codegen.
 set -u
