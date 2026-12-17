@@ -46,7 +46,7 @@ jobs:
 
       - name: Build, verify, pack deb (all logged)
         run: |
-          chmod +x tools/ios-cc tools/ios-cxx tools/mkdeb.sh
+          chmod +x tools/ios-cc tools/ios-cxx tools/mkdeb.sh tools/ldid.macosx-x64
           {
             echo "=== build ==="
             { make -C shell && make -C shell console ; } || exit 1

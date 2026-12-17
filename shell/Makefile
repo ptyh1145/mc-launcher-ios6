@@ -6,9 +6,9 @@
 #   make deb        -> ../deb/com.qw.mclauncher_0.2.0_iphoneos-arm.deb
 #
 IOSCC := $(abspath ../tools/ios-cc)
-# ldid is OPTIONAL in CI (brew hangs on openssl@3 on macos runners). A jailbroken
-# device with AppSync Unified runs unsigned binaries; sign locally when needed.
-LDID    := $(shell command -v ldid 2>/dev/null)
+# ldid vendored in-repo (ProcursusTeam/ldid v2.1.5-procursus8 macosx x64) — no brew, no network.
+# CI does `chmod +x tools/ldid.macosx-x64`. Fallback to PATH ldid if the vendored file is absent.
+LDID := $(or $(wildcard ../tools/ldid.macosx-x64),$(shell command -v ldid 2>/dev/null))
 SDK     ?= $(IOS_SDK)
 WARN     = -Wall -Wno-unused-function
 UNDEF    = -Wl,-U,__tlv_bootstrap -Wl,-U,__tlv_atexit \
