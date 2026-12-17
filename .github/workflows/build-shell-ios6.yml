@@ -44,28 +44,27 @@ jobs:
           echo "UIKit headers: $(test -f "$SDK/System/Library/Frameworks/UIKit.framework/Headers/UIKit.h" && echo OK || echo MISSING)"
           echo "IOS_SDK=$SDK" >> $GITHUB_ENV
 
-      - name: Build (app + console sanity)
+      - name: Build, verify, pack deb (all logged)
         run: |
           chmod +x tools/ios-cc tools/ios-cxx tools/mkdeb.sh
-          { make -C shell && make -C shell console ; } 2>&1 | tee /tmp/build.log
+          {
+            echo "=== build ==="
+            { make -C shell && make -C shell console ; } || exit 1
+            echo "=== verify ==="
+            file shell/mclauncher.app/mclauncher
+            lipo -info shell/mclauncher.app/mclauncher
+            otool -l shell/mclauncher.app/mclauncher | grep -A3 LC_VERSION_MIN_IPHONEOS || true
+            if command -v ldid >/dev/null 2>&1; then ldid -e shell/mclauncher.app/mclauncher | head -20; \
+              else echo "(unsigned in CI — AppSync handles on-device; sign with ldid before manual use)"; fi
+            echo "=== deb ==="
+            STAGE=/tmp/deb-stage
+            rm -rf $STAGE && mkdir -p $STAGE/mclauncher/DEBIAN $STAGE/mclauncher/Applications
+            cp packaging/DEBIAN/control $STAGE/mclauncher/DEBIAN/
+            cp packaging/DEBIAN/postinst $STAGE/mclauncher/DEBIAN/
+            cp -r shell/mclauncher.app $STAGE/mclauncher/Applications/
+            tools/mkdeb.sh $STAGE/mclauncher shell/mclauncher_0.2.0_iphoneos-arm.deb
+          } 2>&1 | tee /tmp/build.log
           exit ${PIPESTATUS[0]}
-
-      - name: Verify Mach-O
-        run: |
-          file shell/mclauncher.app/mclauncher
-          lipo -info shell/mclauncher.app/mclauncher
-          otool -l shell/mclauncher.app/mclauncher | grep -A3 LC_VERSION_MIN_IPHONEOS || true
-          if command -v ldid >/dev/null 2>&1; then ldid -e shell/mclauncher.app/mclauncher | head -20; \
-            else echo "(unsigned in CI — AppSync handles on-device; sign with ldid before manual use)"; fi
-
-      - name: Assemble deb stage and build
-        run: |
-          STAGE=/tmp/deb-stage
-          rm -rf $STAGE && mkdir -p $STAGE/mclauncher/DEBIAN $STAGE/mclauncher/Applications
-          cp packaging/DEBIAN/control $STAGE/mclauncher/DEBIAN/
-          cp packaging/DEBIAN/postinst $STAGE/mclauncher/DEBIAN/
-          cp -r shell/mclauncher.app $STAGE/mclauncher/Applications/
-          tools/mkdeb.sh $STAGE/mclauncher shell/mclauncher_0.2.0_iphoneos-arm.deb
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
