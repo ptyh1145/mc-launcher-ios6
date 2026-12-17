@@ -16,7 +16,7 @@ VER      = 0.2.0
 
 .PHONY: all console deb clean
 
-all: $(APP)/mclauncher deb
+all: $(APP)/mclauncher
 
 $(APP)/mclauncher: main.m AppDelegate.m HomeViewController.m JavaLauncher.c pojav-ref/log.m
 	@mkdir -p $(APP)

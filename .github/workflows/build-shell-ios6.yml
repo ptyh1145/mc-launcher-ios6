@@ -1,0 +1,98 @@
+name: build-shell-ios6
+
+# Builds the armv7s/iOS6.1 app shell (.app + .deb). SDK comes from the public
+# aarch32-port-jdk8u fork (branch ios6-zero, sdk/iPhoneOS6.1.sdk.tar.gz ~3.8MB).
+# Results: upload-artifact + force-pushed results/ branch (no token needed to read).
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "shell/**"
+      - "tools/**"
+      - "entitlements/**"
+      - "packaging/**"
+      - ".github/workflows/build-shell-ios6.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          sw_vers; xcodebuild -version | head -1
+          clang --version | head -1
+
+      - name: Install ldid
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: brew install ldid
+
+      - name: Provide iOS 6.1 SDK (from jdk8 fork, tbd-patched)
+        run: |
+          git clone --depth 1 --branch ios6-zero https://github.com/ptyh1145/aarch32-port-jdk8u /tmp/jdksrc
+          mkdir -p /tmp/sdk && tar -xzf /tmp/jdksrc/sdk/iPhoneOS6.1.sdk.tar.gz -C /tmp/sdk
+          SDK=$(echo /tmp/sdk/iPhoneOS*.sdk)
+          echo "SDK=$SDK" >> $GITHUB_ENV
+          # tbd platform (null) -> ios + libc/libm/pthread/dl aliases (same as jdk8 script [0])
+          find "$SDK/usr/lib" -name '*.tbd' -print0 | xargs -0 -I{} sed -i '' -E 's/^platform:[[:space:]]*\(null\)/platform:              ios/' {} || true
+          alias_tbd(){ n="$1"; s="$2"; d="$SDK/usr/lib/$1.tbd"; [ -f "$d" ] || { [ -f "$s" ] && { cp "$s" "$d"; sed -i '' '/^parent-umbrella:/d' "$d"; }; }; }
+          alias_tbd libc       "$SDK/usr/lib/libSystem.tbd"
+          alias_tbd libm       "$SDK/usr/lib/system/libsystem_m.tbd"
+          alias_tbd libpthread "$SDK/usr/lib/libSystem.tbd"
+          alias_tbd libdl      "$SDK/usr/lib/libSystem.tbd"
+          grep -q armv7 "$SDK/usr/lib/libSystem.tbd" && echo "SDK armv7 slice: OK" || echo "WARN: no armv7 slice"
+
+      - name: Build (app + console sanity)
+        run: |
+          chmod +x tools/ios-cc tools/ios-cxx tools/mkdeb.sh
+          make -C shell
+          make -C shell console
+
+      - name: Verify Mach-O
+        run: |
+          file shell/mclauncher.app/mclauncher
+          lipo -info shell/mclauncher.app/mclauncher
+          otool -l shell/mclauncher.app/mclauncher | grep -A3 LC_VERSION_MIN_IPHONEOS || true
+          ldid -e shell/mclauncher.app/mclauncher | head -20
+
+      - name: Assemble deb stage and build
+        run: |
+          STAGE=/tmp/deb-stage
+          rm -rf $STAGE && mkdir -p $STAGE/mclauncher/DEBIAN $STAGE/mclauncher/Applications
+          cp packaging/DEBIAN/control $STAGE/mclauncher/DEBIAN/
+          cp packaging/DEBIAN/postinst $STAGE/mclauncher/DEBIAN/
+          cp -r shell/mclauncher.app $STAGE/mclauncher/Applications/
+          tools/mkdeb.sh $STAGE/mclauncher shell/mclauncher_0.2.0_iphoneos-arm.deb
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mclauncher-ios6-shell
+          path: |
+            shell/mclauncher.app/**
+            shell/mclauncher_0.2.0_iphoneos-arm.deb
+            shell/mclauncher
+          if-no-files-found: warn
+
+      - name: Publish results to results branch
+        if: always()
+        env:
+          GH_TOKEN_PUSH: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -u
+          mkdir -p results-out
+          { echo "status=$([ -f shell/mclauncher_0.2.0_iphoneos-arm.deb ] && echo success || echo failure)"
+            echo "commit=$GITHUB_SHA"; echo "run=$GITHUB_RUN_ID"
+            echo "time=$(date -u +%FT%TZ)"
+            file shell/mclauncher.app/mclauncher 2>/dev/null || echo "(no binary)"; } > results-out/status.txt
+          cp shell/mclauncher_0.2.0_iphoneos-arm.deb results-out/ 2>/dev/null || true
+          git config user.name "mclauncher-ci"; git config user.email "ci@localhost.local"
+          git add -f results-out; git commit -m "ci: shell $GITHUB_SHA [skip ci]" || echo "no changes"
+          git push -f origin HEAD:results 2>&1 | tail -1
