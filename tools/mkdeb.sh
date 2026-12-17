@@ -8,10 +8,11 @@ chmod 755 "$STAGE/DEBIAN"/*.sh 2>/dev/null || true
 chmod 755 "$STAGE/DEBIAN/postinst" 2>/dev/null || true
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
-# ustar explicitly: bsdtar's default pax format emits PaxHeader entries that
-# iOS-era dpkg's tar reader chokes on.
-(cd "$STAGE" && tar --format=ustar -czf "$TMP/control.tar.gz" -C . DEBIAN)
+# dpkg spec: control.tar.gz must contain the control files at the tar ROOT
+# (./control, ./postinst) — NOT under a DEBIAN/ subdir (that makes dpkg treat
+# the archive as a directory-package and fail with "<deb>/DEBIAN: Is a directory").
+(cd "$STAGE/DEBIAN" && tar --format=ustar -czf "$TMP/control.tar.gz" .)
 (cd "$STAGE" && tar --format=ustar -czf "$TMP/data.tar.gz" --exclude=DEBIAN -C . .)
 printf '2.0\n' > "$TMP/debian-binary"
 ar rc "$OUT" "$TMP/debian-binary" "$TMP/control.tar.gz" "$TMP/data.tar.gz"
-echo "built $OUT ($(du -h "$OUT" | cut -f1))"
+echo "deb built $OUT ($(du -h "$OUT" | cut -f1)); control members:"; tar -tzf "$TMP/control.tar.gz"
