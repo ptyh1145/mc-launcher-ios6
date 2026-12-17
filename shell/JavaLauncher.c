@@ -1,0 +1,227 @@
+/* mc-launcher-ios6 — JavaLauncher (JDK8 ZERO, armv7 iOS6.1, data-pack layout)
+ * Adapted from PojavLauncher iOS JavaLauncher.c (arm64/JDK16) for:
+ *   - JDK 8 (aarch32-port-jdk8u ios6-zero) via libjli.dylib JLI_Launch
+ *   - data pack layout (see datapack/PACK-FORMAT.md)
+ *   - device-tiered heap (A4 256MB / 512MB)
+ */
+#include <dirent.h>
+#include <dlfcn.h>
+#include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <sys/stat.h>
+#include <sys/sysctl.h>
+#include <sys/types.h>
+
+#include "jni.h"
+#include "log.h"
+#include "JavaLauncher.h"
+
+/* ---- paths ----
+ * Packs are imported by the user with iFile into /var/mobile/DataPacks/<name>.zip;
+ * on first launch the shell unpacks to PACKS_ROOT/<name>/. The active pack name and
+ * the launcher profile (account name etc.) live under CFG_ROOT. See also the shell
+ * README: session/argument construction details intentionally live only here.   */
+#define DATA_PACKS_ZIP   "/var/mobile/DataPacks"
+#define PACKS_ROOT       "/var/mobile/Library/mclauncher/packs"
+#define CFG_ROOT         "/var/mobile/Library/mclauncher/config"
+#define DEFAULT_PACK     "1.6.4-opt"
+#define LOG_PATH         "/var/mobile/Library/mclauncher/latestlog.txt"
+
+static char g_pack[512];        /* PACKS_ROOT/<pack>            */
+static char g_runtime[512];     /* <pack>/runtime/jre           */
+static char g_mc[512];          /* <pack>/mc                    */
+
+static const char* const_progname = "java";
+static const char* const_launcher = "openjdk";
+static const char** const_jargs = NULL;
+static const char** const_appclasspath = NULL;
+static const jboolean const_javaw = JNI_FALSE;
+static const jboolean const_cpwildcard = JNI_TRUE;
+static const jint const_ergo_class = 0; /* DEFAULT_POLICY */
+
+typedef jint JLI_Launch_func(int argc, char ** argv,
+        int jargc, const char** jargv,
+        int appclassc, const char** appclassv,
+        const char* fullversion, const char* dotversion,
+        const char* pname, const char* lname,
+        jboolean javaargs, jboolean cpwildcard,
+        jboolean javaw, jint ergo);
+
+static void path_join(char *out, size_t n, const char *a, const char *b) {
+    snprintf(out, n, "%s/%s", a, b);
+}
+
+static void resolve_pack_paths(void) {
+    const char *env_pack = getenv("MCL6_PACK_ROOT");   /* override for tests */
+    const char *env_name = getenv("MCL6_PACK_NAME");
+    const char *name = env_name ? env_name : DEFAULT_PACK;
+    if (env_pack) {
+        snprintf(g_pack, sizeof(g_pack), "%s", env_pack);
+    } else {
+        path_join(g_pack, sizeof(g_pack), PACKS_ROOT, name);
+    }
+    path_join(g_runtime, sizeof(g_runtime), g_pack, "runtime/jre");
+    path_join(g_mc, sizeof(g_mc), g_pack, "mc");
+}
+
+/* Heap by device RAM: iPod touch 4 (256MB) -> 112m, iPhone 4 (512MB) -> 160m. */
+static int heap_mb_for_device(void) {
+    unsigned long long mem = 0;
+    size_t len = sizeof(mem);
+    if (sysctlbyname("hw.memsize", &mem, &len, NULL, 0) != 0) mem = 0;
+    if (mem == 0) return 112;
+    unsigned long long mb = mem >> 20;
+    if (mb <= 320) return 112;   /* 256MB class (iPodT4) */
+    if (mb <= 600) return 160;   /* 512MB class (iPhone4) */
+    return 256;                  /* headroom devices */
+}
+
+/* account name: single line from CFG_ROOT/username.txt (created by the UI layer) */
+static void load_profile(char *out, size_t n) {
+    char p[512]; path_join(p, sizeof(p), CFG_ROOT, "username.txt");
+    FILE *f = fopen(p, "r");
+    if (f) {
+        if (!fgets(out, (int)n, f)) out[0] = '\0';
+        fclose(f);
+        size_t l = strlen(out);
+        while (l && (out[l-1] == '\n' || out[l-1] == '\r' || out[l-1] == ' ')) out[--l] = '\0';
+    } else {
+        snprintf(out, n, "Player");
+    }
+    if (!out[0]) snprintf(out, n, "Player");
+}
+
+/* recursive jars under dir -> classpath */
+static void build_classpath(char *cp, size_t n, const char *dir) {
+    size_t len = strlen(cp);
+    DIR *d = opendir(dir);
+    if (!d) return;
+    struct dirent *e;
+    while ((e = readdir(d)) != NULL) {
+        if (e->d_name[0] == '.') continue;
+        char full[1024]; path_join(full, sizeof(full), dir, e->d_name);
+        struct stat st;
+        if (stat(full, &st) != 0) continue;
+        if (S_ISDIR(st.st_mode)) {
+            build_classpath(cp, n, full);
+        } else if (S_ISREG(st.st_mode)) {
+            const char *dot = strrchr(e->d_name, '.');
+            if (dot && strcmp(dot, ".jar") == 0 && len + strlen(full) + 2 < n) {
+                len += snprintf(cp + len, n - len, "%s:", full);
+            }
+        }
+    }
+    closedir(d);
+}
+
+int launchJVM(int argc, char *argv[]) {
+    debug("mc-launcher-ios6: beginning JVM launch\n");
+
+    /* GL bridge env (lwjgl-ref port reads these; values match our EAGL bridge) */
+    setenv("LIBGL_MIPMAP", "3", 1);
+    setenv("LIBGL_NORMALIZE", "1", 1);
+
+    resolve_pack_paths();
+    debug("pack=%s runtime=%s mc=%s\n", g_pack, g_runtime, g_mc);
+
+    /* stdio -> log */
+    FILE *logf = fopen(LOG_PATH, "w");
+    if (logf) {
+        int fd = fileno(logf);
+        dup2(fd, 1); dup2(fd, 2);
+        if (fd > 2) close(fd);
+    }
+
+    char libjli[640]; path_join(libjli, sizeof(libjli), g_runtime, "lib/jli/libjli.dylib");
+    char natives[640]; path_join(natives, sizeof(natives), g_mc, "libraries/natives");
+    char gamedir[640]; path_join(gamedir, sizeof(gamedir), g_mc, ".");
+
+    char classpath[32768]; classpath[0] = '\0';
+    {
+        char vjar[640]; path_join(vjar, sizeof(vjar), g_mc, "versions");
+        build_classpath(classpath, sizeof(classpath), vjar);
+        char libs[640]; path_join(libs, sizeof(libs), g_mc, "libraries");
+        build_classpath(classpath + strlen(classpath), sizeof(classpath) - strlen(classpath), libs);
+    }
+    debug("classpath: %s\n", classpath);
+
+    char profile[256]; load_profile(profile, sizeof(profile));
+    int xmx = heap_mb_for_device();
+    debug("profile=%s heap=%dm\n", profile, xmx);
+
+    /* argv for JLI_Launch == `java ...` */
+    char *margv[512]; int margc = 0;
+    char xmxopt[32]; snprintf(xmxopt, sizeof(xmxopt), "-Xmx%dm", xmx);
+    char dlp[1024];  snprintf(dlp, sizeof(dlp), "-Djava.library.path=%s", natives);
+    char uhome[1024];snprintf(uhome, sizeof(uhome), "-Duser.home=%s", g_mc);
+    char adir[1024]; snprintf(adir, sizeof(adir), "-Dminecraft.assets.dir=%s/assets", g_mc);
+
+    margv[margc++] = (char*)"java";
+    margv[margc++] = xmxopt;
+    margv[margc++] = (char*)"-Xms32m";
+    margv[margc++] = (char*)"-XX:+UseSerialGC";
+    margv[margc++] = (char*)"-XX:TieredStopAtLevel=1";
+    margv[margc++] = (char*)"-Xverify:none";
+    margv[margc++] = (char*)"-Dfml.ignoreInvalidMinecraftCertificates=true";
+    margv[margc++] = (char*)"-Dfml.ignorePatchDiscrepancies=true";
+    margv[margc++] = dlp;
+    margv[margc++] = uhome;
+    margv[margc++] = adir;
+    /* extra args from CFG_ROOT/jvm-args.txt, one token per line (advanced users) */
+    {
+        char p[512]; path_join(p, sizeof(p), CFG_ROOT, "jvm-args.txt");
+        FILE *f = fopen(p, "r");
+        if (f) {
+            char line[512];
+            while (fgets(line, sizeof(line), f) && margc < 400) {
+                size_t l = strlen(line);
+                while (l && (line[l-1]=='\n'||line[l-1]=='\r')) line[--l]='\0';
+                if (l) margv[margc++] = strdup(line);
+            }
+            fclose(f);
+        }
+    }
+    margv[margc++] = (char*)"-cp";
+    margv[margc++] = classpath;
+    margv[margc++] = (char*)"net.minecraft.launchwrapper.Launch";
+    /* Minecraft command line — built here on purpose; not documented elsewhere. */
+    {
+        char uarg[320];  snprintf(uarg, sizeof(uarg), "--username=%s", profile);
+        char sarg[64];   snprintf(sarg, sizeof(sarg), "--session=token:0:0");
+        char gdir[1024]; snprintf(gdir, sizeof(gdir), "--gameDir=%s", gamedir);
+        char a2[1024];   snprintf(a2, sizeof(a2), "--assetsDir=%s/assets", g_mc);
+        char v[128];     path_join(v, sizeof(v), g_mc, "versions/1.6.4-opt");
+        char varg[1152]; snprintf(varg, sizeof(varg), "--version=1.6.4-opt");
+        margv[margc++] = uarg;
+        margv[margc++] = sarg;
+        margv[margc++] = gdir;
+        margv[margc++] = a2;
+        margv[margc++] = varg;
+        margv[margc++] = (char*)"--tweakClass=cpw.mods.fml.common.launcher.FMLTweaker";
+        margv[margc++] = (char*)"--accessToken=0";
+        margv[margc++] = (char*)"--userType=legacy";
+        (void)v; (void)adir;
+    }
+    for (int i = 0; i < argc && margc < 510; i++) margv[margc++] = argv[i];
+
+    void *libjli = dlopen(libjli, RTLD_LAZY | RTLD_GLOBAL);
+    if (!libjli) {
+        debug("dlopen(%s) failed: %s\n", libjli, dlerror());
+        return -1;
+    }
+    JLI_Launch_func *pJLI_Launch = (JLI_Launch_func *)dlsym(libjli, "JLI_Launch");
+    if (!pJLI_Launch) {
+        debug("dlsym JLI_Launch failed: %s\n", dlerror());
+        return -2;
+    }
+    debug("calling JLI_Launch (argc=%d)\n", margc);
+    return pJLI_Launch(margc, margv,
+                       0, NULL, 0, NULL,
+                       "1.8.0-internal", "1.8",
+                       const_progname, const_launcher,
+                       (const_jargs != NULL) ? JNI_TRUE : JNI_FALSE,
+                       const_cpwildcard, const_javaw, const_ergo_class);
+}
