@@ -29,12 +29,11 @@ jobs:
           sw_vers; xcodebuild -version | head -1
           clang --version | head -1
 
-      - name: Provide iOS 6.1 SDK (from jdk8 fork, tbd-patched)
+      - name: Provide iOS 6.1 SDK + framework headers
         run: |
           git clone --depth 1 --branch ios6-zero https://github.com/ptyh1145/aarch32-port-jdk8u /tmp/jdksrc
           mkdir -p /tmp/sdk && tar -xzf /tmp/jdksrc/sdk/iPhoneOS6.1.sdk.tar.gz -C /tmp/sdk
           SDK=$(echo /tmp/sdk/iPhoneOS*.sdk)
-          echo "SDK=$SDK" >> $GITHUB_ENV
           # tbd platform (null) -> ios + libc/libm/pthread/dl aliases (same as jdk8 script [0])
           find "$SDK/usr/lib" -name '*.tbd' -print0 | xargs -0 -I{} sed -i '' -E 's/^platform:[[:space:]]*\(null\)/platform:              ios/' {} || true
           alias_tbd(){ n="$1"; s="$2"; d="$SDK/usr/lib/$1.tbd"; [ -f "$d" ] || { [ -f "$s" ] && { cp "$s" "$d"; sed -i '' '/^parent-umbrella:/d' "$d"; }; }; }
@@ -43,6 +42,15 @@ jobs:
           alias_tbd libpthread "$SDK/usr/lib/libSystem.tbd"
           alias_tbd libdl      "$SDK/usr/lib/libSystem.tbd"
           grep -q armv7 "$SDK/usr/lib/libSystem.tbd" && echo "SDK armv7 slice: OK" || echo "WARN: no armv7 slice"
+          # our stripped SDK has NO framework headers -> take UIKit/Foundation/CF headers from theos
+          # 9.3 SDK (Headers ONLY; its arm64-only tbds must NOT touch our armv7 6.1 tbds).
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks /tmp/theosdks
+          cd /tmp/theosdks && git sparse-checkout set iPhoneOS9.3.sdk
+          rsync -a --prune-empty-dirs \
+            --include='*/' --include='Headers/**' --include='Modules/**' --exclude='*' \
+            /tmp/theosdks/iPhoneOS9.3.sdk/System/Library/Frameworks/ "$SDK/System/Library/Frameworks/"
+          echo "framework headers: $(find "$SDK/System/Library/Frameworks" -name 'UIKit.framework' -o -name 'Foundation.framework' | wc -l)"
+          echo "IOS_SDK=$SDK" >> $GITHUB_ENV
 
       - name: Build (app + console sanity)
         run: |

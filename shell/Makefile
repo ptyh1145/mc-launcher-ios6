@@ -33,7 +33,7 @@ $(APP)/mclauncher: main.m AppDelegate.m HomeViewController.m JavaLauncher.c poja
 	$(CC) $(WARN) -Ipojav-ref -c JavaLauncher.c -o JavaLauncher.o && \
 	$(CC) $(WARN) -Ipojav-ref -c pojav-ref/log.m -o log.o
 	$(CC) -o $(APP)/mclauncher main.o AppDelegate.o HomeViewController.o JavaLauncher.o log.o \
-	  -framework Foundation -framework UIKit $(UNDEF)
+	  -Wl,-undefined,dynamic_lookup $(UNDEF)
 	cp Info.plist $(APP)/Info.plist
 	$(call SIGN,$(APP)/mclauncher)
 	@rm -f main.o AppDelegate.o HomeViewController.o JavaLauncher.o log.o
