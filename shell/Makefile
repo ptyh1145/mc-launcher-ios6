@@ -1,4 +1,4 @@
-# mc-launcher-ios6 shell 閳?armv7s / iOS 6.1
+# mc-launcher-ios6 shell - armv7s / iOS 6.1
 # Requires: IOS_SDK (iPhoneOS6.1 SDK, tbd-patched), ldid on PATH.
 # Targets:
 #   make            -> mclauncher.app (UIKit UI, jailbreak /Applications install)
@@ -53,7 +53,7 @@ deb: $(APP)/mclauncher
 	@mkdir -p ../deb/com.qw.mclauncher_$(VER)_iphoneos-arm/Applications
 	@cp -r $(APP) ../deb/com.qw.mclauncher_$(VER)_iphoneos-arm/Applications/
 	dpkg-deb --build ../deb/com.qw.mclauncher_$(VER)_iphoneos-arm 2>/dev/null || \
-	  echo "(dpkg-deb 娑撳秴褰查悽銊︽閻?iOS 缁?dpkg 閹垫挸瀵橀敍娌榩p 閻╊喖缍嶉崣顖滄纯閹?scp 閸?/Applications)"
+	  echo "(dpkg-deb unavailable on macOS: build the deb on-device with dpkg, or scp the .app dir to /Applications)"
 
 clean:
 	rm -rf $(APP) mclauncher *.o ../deb
