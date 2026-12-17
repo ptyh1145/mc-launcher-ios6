@@ -67,7 +67,8 @@ static void resolve_pack_paths(void) {
     path_join(g_mc, sizeof(g_mc), g_pack, "mc");
 }
 
-/* Heap by device RAM: iPod touch 4 (256MB) -> 112m, iPhone 4 (512MB) -> 160m. */
+/* Heap size: user-set value from the UI (CFG_ROOT/mem-mb.txt) wins; the device
+ * tier below is only the fallback for a fresh install. */
 static int heap_mb_for_device(void) {
     unsigned long long mem = 0;
     size_t len = sizeof(mem);
@@ -77,6 +78,18 @@ static int heap_mb_for_device(void) {
     if (mb <= 320) return 112;   /* 256MB class (iPodT4) */
     if (mb <= 600) return 160;   /* 512MB class (iPhone4) */
     return 256;                  /* headroom devices */
+}
+
+static int heap_mb_configured(void) {
+    const char *env = getenv("MCL6_MEM_MB");
+    if (env && atoi(env) >= 32) return atoi(env);
+    char p[512]; path_join(p, sizeof(p), CFG_ROOT, "mem-mb.txt");
+    FILE *f = fopen(p, "r");
+    if (f) {
+        int v = 0; int n = fscanf(f, "%d", &v); fclose(f);
+        if (n == 1 && v >= 32 && v <= 512) return v;
+    }
+    return heap_mb_for_device();
 }
 
 /* account name: single line from CFG_ROOT/username.txt (created by the UI layer) */
@@ -149,7 +162,7 @@ int launchJVM(int argc, char *argv[]) {
     debug("classpath: %s\n", classpath);
 
     char profile[256]; load_profile(profile, sizeof(profile));
-    int xmx = heap_mb_for_device();
+    int xmx = heap_mb_configured();
     debug("profile=%s heap=%dm\n", profile, xmx);
 
     /* argv for JLI_Launch == `java ...` */

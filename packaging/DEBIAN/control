@@ -1,0 +1,9 @@
+Package: com.qw.mclauncher
+Name: MC Launcher (iOS6)
+Version: 0.2.0
+Architecture: iphoneos-arm
+Description: Minecraft Java launcher for armv7 iOS 5-6.1 devices (ZERO JDK8 runtime, data-pack based)
+Maintainer: qw
+Author: qw
+Section: Games
+Depends: firmware (>= 5.0)

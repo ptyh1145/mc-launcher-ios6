@@ -1,0 +1,213 @@
+/* HomeViewController — iOS 6.1 compatible, programmatic frames only.
+ * Layout: pack list, profile name, memory (user-adjustable), JVM args, launch button. */
+#import "HomeViewController.h"
+
+#define CFG_ROOT  "/var/mobile/Library/mclauncher/config"
+#define PACKS_ROOT "/var/mobile/Library/mclauncher/packs"
+
+extern int launchJVM(int argc, char *argv[]);
+
+static NSString *CfgPath(NSString *file) {
+    return [NSString stringWithFormat:@"%@/%@", @CFG_ROOT, file];
+}
+
+static NSString *ReadCfg(NSString *file) {
+    return [NSString stringWithContentsOfFile:CfgPath(file)
+                                     encoding:NSUTF8StringEncoding error:NULL];
+}
+
+static void WriteCfg(NSString *file, NSString *text) {
+    [[NSFileManager defaultManager] createFileAtPath:CfgPath(file)
+                                            contents:[text dataUsingEncoding:NSUTF8StringEncoding]
+                                          attributes:NULL];
+}
+
+@implementation HomeViewController {
+    UITableView      *_packList;
+    NSMutableArray   *_packs;
+    UITextField      *_nameField;
+    UISlider         *_memSlider;
+    UILabel          *_memLabel;
+    UITextField      *_jvmField;
+    UIButton         *_launchButton;
+    UITextView       *_logView;
+    BOOL             _running;
+}
+
+- (void)loadView {
+    [super loadView];
+    self.view.backgroundColor = [UIColor colorWithRed:0.11 green:0.11 blue:0.12 alpha:1.0];
+    CGFloat W = self.view.bounds.size.width;
+
+    UILabel *title = [[UILabel alloc] initWithFrame:CGRectMake(0, 16, W, 26)];
+    title.text = @"MC Launcher (iOS6)";
+    title.textColor = [UIColor whiteColor];
+    title.font = [UIFont boldSystemFontOfSize:19];
+    title.textAlignment = NSTextAlignmentCenter;
+    [self.view addSubview:title];
+
+    [self addSectionLabel:@"数据包" y:50];
+    _packList = [[UITableView alloc] initWithFrame:CGRectMake(12, 74, W - 24, 110)
+                                             style:UITableViewStylePlain];
+    _packList.dataSource = self;
+    _packList.delegate = self;
+    _packList.backgroundColor = [UIColor colorWithRed:0.16 green:0.16 blue:0.18 alpha:1.0];
+    [self.view addSubview:_packList];
+    [self scanPacks];
+
+    [self addSectionLabel:@"昵称" y:192];
+    _nameField = [self makeField:CGRectMake(12, 216, W - 24, 36) placeholder:@"Player"];
+    _nameField.text = ReadCfg(@"username.txt") ?: @"";
+    [self.view addSubview:_nameField];
+
+    [self addSectionLabel:@"内存 (MB)" y:260];
+    int saved = [ReadCfg(@"mem-mb.txt") intValue];
+    if (saved < 32) saved = 112;
+    _memSlider = [[UISlider alloc] initWithFrame:CGRectMake(12, 288, W - 130, 30)];
+    _memSlider.minimumValue = 32; _memSlider.maximumValue = 512;
+    _memSlider.value = saved;
+    [_memSlider addTarget:self action:@selector(memChanged:)
+         forControlEvents:UIControlEventValueChanged];
+    [self.view addSubview:_memSlider];
+    _memLabel = [[UILabel alloc] initWithFrame:CGRectMake(W - 110, 288, 98, 30)];
+    _memLabel.textColor = [UIColor whiteColor];
+    _memLabel.textAlignment = NSTextAlignmentRight;
+    _memLabel.text = [NSString stringWithFormat:@"%d MB", saved];
+    [self.view addSubview:_memLabel];
+
+    [self addSectionLabel:@"JVM 参数（每行一个）" y:326];
+    _jvmField = [[UITextField alloc] initWithFrame:CGRectMake(12, 350, W - 24, 60)];
+    _jvmField.backgroundColor = [UIColor colorWithRed:0.16 green:0.16 blue:0.18 alpha:1.0];
+    _jvmField.textColor = [UIColor whiteColor];
+    _jvmField.font = [UIFont systemFontOfSize:13];
+    _jvmField.delegate = self;
+    _jvmField.text = ReadCfg(@"jvm-args.txt") ?: @"";
+    [self.view addSubview:_jvmField];
+
+    _launchButton = [UIButton buttonWithType:UIButtonTypeRoundedRect];
+    _launchButton.frame = CGRectMake(12, 424, W - 24, 44);
+    _launchButton.backgroundColor = [UIColor colorWithRed:0.20 green:0.45 blue:0.22 alpha:1.0];
+    _launchButton.titleLabel.font = [UIFont boldSystemFontOfSize:17];
+    [self setLaunchTitle:@"启动游戏" enabled:YES];
+    [_launchButton addTarget:self action:@selector(launchTapped)
+            forControlEvents:UIControlEventTouchUpInside];
+    [self.view addSubview:_launchButton];
+
+    _logView = [[UITextView alloc] initWithFrame:CGRectMake(12, 480, W - 24, self.view.bounds.size.height - 496)];
+    _logView.editable = NO;
+    _logView.font = [UIFont systemFontOfSize:11];
+    _logView.backgroundColor = [UIColor colorWithRed:0.07 green:0.07 blue:0.08 alpha:1.0];
+    _logView.textColor = [UIColor colorWithRed:0.75 green:0.85 blue:0.75 alpha:1.0];
+    [self.view addSubview:_logView];
+    [self appendLog:@"就绪。把 pack.zip 放进 /var/mobile/DataPacks 后点上面列表刷新。"];
+}
+
+- (void)addSectionLabel:(NSString *)text y:(CGFloat)y {
+    UILabel *l = [[UILabel alloc] initWithFrame:CGRectMake(12, y, self.view.bounds.size.width - 24, 18)];
+    l.text = text;
+    l.font = [UIFont systemFontOfSize:12];
+    l.textColor = [UIColor colorWithWhite:0.7 alpha:1.0];
+    [self.view addSubview:l];
+}
+
+- (UITextField *)makeField:(CGRect)f placeholder:(NSString *)ph {
+    UITextField *t = [[UITextField alloc] initWithFrame:f];
+    t.backgroundColor = [UIColor colorWithRed:0.16 green:0.16 blue:0.18 alpha:1.0];
+    t.textColor = [UIColor whiteColor];
+    t.placeholder = ph;
+    t.borderStyle = UITextBorderStyleRoundedRect;
+    t.delegate = self;
+    return t;
+}
+
+- (void)scanPacks {
+    [_packs removeAllObjects];
+    _packs = [[NSMutableArray alloc] init];
+    NSFileManager *fm = [NSFileManager defaultManager];
+    NSArray *entries = [fm contentsOfDirectoryAtPath:@PACKS_ROOT error:NULL];
+    NSString *selected = ReadCfg(@"selected-pack.txt");
+    for (NSString *e in entries) {
+        NSString *p = [NSString stringWithFormat:@"%@/%@", @PACKS_ROOT, e];
+        if ([fm fileExistsAtPath:[p stringByAppendingPathComponent:@"pack.json"]] ||
+            [fm fileExistsAtPath:[p stringByAppendingPathComponent:@"mc"]]) {
+            [_packs addObject:e];
+        }
+    }
+    if (selected && [_packs containsObject:selected]) {
+        NSUInteger idx = [_packs indexOfObject:selected];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            NSIndexPath *ip = [NSIndexPath indexPathForRow:idx inSection:0];
+            [_packList selectRowAtIndexPath:ip animated:NO scrollPosition:UITableViewScrollPositionNone];
+        });
+    }
+    [_packList reloadData];
+}
+
+- (void)memChanged:(UISlider *)s {
+    int v = (int)(s.value + 0.5f);
+    _memLabel.text = [NSString stringWithFormat:@"%d MB", v];
+    WriteCfg(@"mem-mb.txt", [NSString stringWithFormat:@"%d", v]);
+}
+
+- (void)launchTapped {
+    if (_running) return;
+    [self.view endEditing:YES];
+    WriteCfg(@"username.txt", _nameField.text);
+    WriteCfg(@"jvm-args.txt", _jvmField.text);
+    NSString *sel = ReadCfg(@"selected-pack.txt");
+    if (!sel || sel.length == 0) {
+        [self appendLog:@"先在列表里选一个数据包"];
+        return;
+    }
+    _running = YES;
+    [self setLaunchTitle:@"启动中…" enabled:NO];
+    [self appendLog:@"正在拉起 JVM…"];
+    NSString *name = sel;
+    int mem = (int)(_memSlider.value + 0.5f);
+    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+        setenv("MCL6_PACK_NAME", [name UTF8String], 1);
+        char membuf[32]; snprintf(membuf, sizeof(membuf), "%d", mem);
+        setenv("MCL6_MEM_MB", membuf, 1);
+        int rc = launchJVM(0, NULL);
+        dispatch_async(dispatch_get_main_queue(), ^{
+            _running = NO;
+            [self setLaunchTitle:@"启动游戏" enabled:YES];
+            [self appendLog:[NSString stringWithFormat:@"JVM 退出，返回码 %d（日志见 /var/mobile/Library/mclauncher/latestlog.txt）", rc]];
+        });
+    });
+}
+
+- (void)setLaunchTitle:(NSString *)t enabled:(BOOL)en {
+    [_launchButton setTitle:t forState:UIControlStateNormal];
+    _launchButton.enabled = en;
+    _launchButton.backgroundColor = en
+        ? [UIColor colorWithRed:0.20 green:0.45 blue:0.22 alpha:1.0]
+        : [UIColor colorWithRed:0.30 green:0.30 blue:0.30 alpha:1.0];
+}
+
+- (void)appendLog:(NSString *)line {
+    NSString *cur = _logView.text ?: @"";
+    _logView.text = [NSString stringWithFormat:@"%@%@\n", cur, line];
+}
+
+/* ---- table ---- */
+- (NSInteger)tableView:(UITableView *)tv numberOfRowsInSection:(NSInteger)sec { return _packs.count; }
+- (UITableViewCell *)tableView:(UITableView *)tv cellForRowAtIndexPath:(NSIndexPath *)ip {
+    static NSString *id_ = @"p";
+    UITableViewCell *c = [tv dequeueReusableCellWithIdentifier:id_];
+    if (!c) c = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:id_];
+    c.textLabel.text = _packs[ip.row];
+    c.textLabel.textColor = [UIColor whiteColor];
+    c.backgroundColor = [UIColor clearColor];
+    return c;
+}
+- (void)tableView:(UITableView *)tv didSelectRowAtIndexPath:(NSIndexPath *)ip {
+    NSString *name = _packs[ip.row];
+    WriteCfg(@"selected-pack.txt", name);
+    [self appendLog:[NSString stringWithFormat:@"已选数据包：%@", name]];
+    [self appendLog:@"（导入了新 pack.zip 的话，重启启动器生效——解包由 shell 完成）"];
+}
+
+- (BOOL)textFieldShouldReturn:(UITextField *)f { [f resignFirstResponder]; return YES; }
+
+@end
