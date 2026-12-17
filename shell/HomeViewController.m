@@ -34,20 +34,24 @@ static void WriteCfg(NSString *file, NSString *text) {
     BOOL             _running;
 }
 
-- (void)loadView {
-    [super loadView];
-    self.view.backgroundColor = [UIColor colorWithRed:0.11 green:0.11 blue:0.12 alpha:1.0];
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    // layout in viewDidLoad: bounds are final here (loadView runs too early)
     CGFloat W = self.view.bounds.size.width;
+    CGFloat H = self.view.bounds.size.height;
+    self.view.backgroundColor = [UIColor colorWithRed:0.11 green:0.11 blue:0.12 alpha:1.0];
 
-    UILabel *title = [[UILabel alloc] initWithFrame:CGRectMake(0, 16, W, 26)];
-    title.text = @"MC Launcher (iOS6)";
+    UILabel *title = [[UILabel alloc] initWithFrame:CGRectMake(0, 12, W, 24)];
+    title.text = @"MC Launcher";
     title.textColor = [UIColor whiteColor];
+    title.backgroundColor = [UIColor clearColor];
+    title.opaque = NO;
     title.font = [UIFont boldSystemFontOfSize:19];
     title.textAlignment = NSTextAlignmentCenter;
     [self.view addSubview:title];
 
-    [self addSectionLabel:@"Data Packs" y:50];
-    _packList = [[UITableView alloc] initWithFrame:CGRectMake(12, 74, W - 24, 110)
+    [self addSectionLabel:@"Data Packs" y:44];
+    _packList = [[UITableView alloc] initWithFrame:CGRectMake(12, 66, W - 24, 104)
                                              style:UITableViewStylePlain];
     _packList.dataSource = self;
     _packList.delegate = self;
@@ -55,28 +59,30 @@ static void WriteCfg(NSString *file, NSString *text) {
     [self.view addSubview:_packList];
     [self scanPacks];
 
-    [self addSectionLabel:@"Nickname" y:192];
-    _nameField = [self makeField:CGRectMake(12, 216, W - 24, 36) placeholder:@"Player"];
+    [self addSectionLabel:@"Nickname" y:178];
+    _nameField = [self makeField:CGRectMake(12, 200, W - 24, 34) placeholder:@"Player"];
     _nameField.text = ReadCfg(@"username.txt") ?: @"";
     [self.view addSubview:_nameField];
 
-    [self addSectionLabel:@"Memory (MB)" y:260];
+    [self addSectionLabel:@"Memory (MB)" y:242];
     int saved = [ReadCfg(@"mem-mb.txt") intValue];
     if (saved < 32) saved = 112;
-    _memSlider = [[UISlider alloc] initWithFrame:CGRectMake(12, 288, W - 130, 30)];
+    _memSlider = [[UISlider alloc] initWithFrame:CGRectMake(12, 268, W - 130, 28)];
     _memSlider.minimumValue = 32; _memSlider.maximumValue = 512;
     _memSlider.value = saved;
     [_memSlider addTarget:self action:@selector(memChanged:)
          forControlEvents:UIControlEventValueChanged];
     [self.view addSubview:_memSlider];
-    _memLabel = [[UILabel alloc] initWithFrame:CGRectMake(W - 110, 288, 98, 30)];
+    _memLabel = [[UILabel alloc] initWithFrame:CGRectMake(W - 112, 268, 100, 28)];
     _memLabel.textColor = [UIColor whiteColor];
+    _memLabel.backgroundColor = [UIColor clearColor];
+    _memLabel.opaque = NO;
     _memLabel.textAlignment = NSTextAlignmentRight;
     _memLabel.text = [NSString stringWithFormat:@"%d MB", saved];
     [self.view addSubview:_memLabel];
 
-    [self addSectionLabel:@"JVM args (one per line)" y:326];
-    _jvmField = [[UITextField alloc] initWithFrame:CGRectMake(12, 350, W - 24, 60)];
+    [self addSectionLabel:@"JVM args (one per line)" y:304];
+    _jvmField = [[UITextField alloc] initWithFrame:CGRectMake(12, 326, W - 24, 56)];
     _jvmField.backgroundColor = [UIColor colorWithRed:0.16 green:0.16 blue:0.18 alpha:1.0];
     _jvmField.textColor = [UIColor whiteColor];
     _jvmField.font = [UIFont systemFontOfSize:13];
@@ -85,15 +91,16 @@ static void WriteCfg(NSString *file, NSString *text) {
     [self.view addSubview:_jvmField];
 
     _launchButton = [UIButton buttonWithType:UIButtonTypeRoundedRect];
-    _launchButton.frame = CGRectMake(12, 424, W - 24, 44);
+    _launchButton.frame = CGRectMake(12, 394, W - 24, 40);
     _launchButton.backgroundColor = [UIColor colorWithRed:0.20 green:0.45 blue:0.22 alpha:1.0];
     _launchButton.titleLabel.font = [UIFont boldSystemFontOfSize:17];
+    [_launchButton setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
     [self setLaunchTitle:@"Launch" enabled:YES];
     [_launchButton addTarget:self action:@selector(launchTapped)
             forControlEvents:UIControlEventTouchUpInside];
     [self.view addSubview:_launchButton];
 
-    _logView = [[UITextView alloc] initWithFrame:CGRectMake(12, 480, W - 24, self.view.bounds.size.height - 496)];
+    _logView = [[UITextView alloc] initWithFrame:CGRectMake(12, 444, W - 24, H - 456)];
     _logView.editable = NO;
     _logView.font = [UIFont systemFontOfSize:11];
     _logView.backgroundColor = [UIColor colorWithRed:0.07 green:0.07 blue:0.08 alpha:1.0];
@@ -103,10 +110,12 @@ static void WriteCfg(NSString *file, NSString *text) {
 }
 
 - (void)addSectionLabel:(NSString *)text y:(CGFloat)y {
-    UILabel *l = [[UILabel alloc] initWithFrame:CGRectMake(12, y, self.view.bounds.size.width - 24, 18)];
+    UILabel *l = [[UILabel alloc] initWithFrame:CGRectMake(12, y, self.view.bounds.size.width - 24, 16)];
     l.text = text;
     l.font = [UIFont systemFontOfSize:12];
-    l.textColor = [UIColor colorWithWhite:0.7 alpha:1.0];
+    l.textColor = [UIColor colorWithWhite:0.68 alpha:1.0];
+    l.backgroundColor = [UIColor clearColor];
+    l.opaque = NO;
     [self.view addSubview:l];
 }
 
