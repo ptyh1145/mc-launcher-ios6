@@ -167,6 +167,25 @@ int launchJVM(int argc, char *argv[]) {
     int xmx = heap_mb_configured();
     debug("profile=%s heap=%dm\n", profile, xmx);
 
+    /* Offline MC 1.6.x crashes at world entry when the skin cache for the
+     * profile name is missing: it reads <mc>/assets/skins/<name>.png and
+     * dies on the null stream. Pre-seed it from the pack's default skin. */
+    {
+        char skinDir[640]; path_join(skinDir, sizeof(skinDir), g_mc, "assets/skins");
+        mkdir(skinDir, 0755);
+        char skinPath[768]; path_join(skinPath, sizeof(skinPath), skinDir, profile);
+        struct stat st;
+        if (stat(skinPath, &st) != 0) {
+            char def[768]; path_join(def, sizeof(def), g_pack, "datapack/default_skin.png");
+            FILE *in = fopen(def, "rb");
+            FILE *out = fopen(skinPath, "wb");
+            if (in && out) { char b[4096]; size_t n; while ((n = fread(b,1,sizeof(b),in)) > 0) fwrite(b,1,n,out); }
+            if (in) fclose(in);
+            if (out) fclose(out);
+            debug("seeded skin for %s\n", profile);
+        }
+    }
+
     /* argv for JLI_Launch == `java ...` */
     char *margv[512]; int margc = 0;
     char xmxopt[32]; snprintf(xmxopt, sizeof(xmxopt), "-Xmx%dm", xmx);
