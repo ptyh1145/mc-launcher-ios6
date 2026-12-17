@@ -8,8 +8,10 @@ chmod 755 "$STAGE/DEBIAN"/*.sh 2>/dev/null || true
 chmod 755 "$STAGE/DEBIAN/postinst" 2>/dev/null || true
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
-(cd "$STAGE" && tar -czf "$TMP/control.tar.gz" -C . DEBIAN)
-(cd "$STAGE" && tar -czf "$TMP/data.tar.gz" --exclude=DEBIAN -C . .)
+# ustar explicitly: bsdtar's default pax format emits PaxHeader entries that
+# iOS-era dpkg's tar reader chokes on.
+(cd "$STAGE" && tar --format=ustar -czf "$TMP/control.tar.gz" -C . DEBIAN)
+(cd "$STAGE" && tar --format=ustar -czf "$TMP/data.tar.gz" --exclude=DEBIAN -C . .)
 printf '2.0\n' > "$TMP/debian-binary"
 ar rc "$OUT" "$TMP/debian-binary" "$TMP/control.tar.gz" "$TMP/data.tar.gz"
 echo "built $OUT ($(du -h "$OUT" | cut -f1))"
