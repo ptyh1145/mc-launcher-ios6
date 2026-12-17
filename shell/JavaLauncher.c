@@ -222,12 +222,12 @@ int launchJVM(int argc, char *argv[]) {
     }
     for (int i = 0; i < argc && margc < 510; i++) margv[margc++] = argv[i];
 
-    void *libjli = dlopen(libjli, RTLD_LAZY | RTLD_GLOBAL);
-    if (!libjli) {
+    void *libjli_h = dlopen(libjli, RTLD_LAZY | RTLD_GLOBAL);
+    if (!libjli_h) {
         debug("dlopen(%s) failed: %s\n", libjli, dlerror());
         return -1;
     }
-    JLI_Launch_func *pJLI_Launch = (JLI_Launch_func *)dlsym(libjli, "JLI_Launch");
+    JLI_Launch_func *pJLI_Launch = (JLI_Launch_func *)dlsym(libjli_h, "JLI_Launch");
     if (!pJLI_Launch) {
         debug("dlsym JLI_Launch failed: %s\n", dlerror());
         return -2;
