@@ -36,6 +36,8 @@ jobs:
           # tbd platform (null) -> ios (Xcode15/16 ld64 rejects "(null)") + libc/libm/pthread/dl aliases
           find "$SDK/usr/lib" -name '*.tbd' -print0 | xargs -0 -I{} sed -i '' -E 's/^platform:[[:space:]]*\(null\)/platform:              ios/' {} || true
           find "$SDK/System/Library/Frameworks" -name '*.tbd' -print0 2>/dev/null | xargs -0 -I{} sed -i '' -E 's/^platform:[[:space:]]*\(null\)/platform:              ios/' {} || true
+          # Foundation.tbd reexports /usr/lib/libobjc.A.dylib by FILENAME, but SDK ships it as libobjc.tbd
+          [ -f "$SDK/usr/lib/libobjc.tbd" ] && cp "$SDK/usr/lib/libobjc.tbd" "$SDK/usr/lib/libobjc.A.dylib.tbd"
           alias_tbd(){ n="$1"; s="$2"; d="$SDK/usr/lib/$1.tbd"; [ -f "$d" ] || { [ -f "$s" ] && { cp "$s" "$d"; sed -i '' '/^parent-umbrella:/d' "$d"; }; }; }
           alias_tbd libc       "$SDK/usr/lib/libSystem.tbd"
           alias_tbd libm       "$SDK/usr/lib/system/libsystem_m.tbd" 2>/dev/null || alias_tbd libm "$SDK/usr/lib/libSystem.tbd"
