@@ -10,7 +10,11 @@ IOSCC := $(abspath ../tools/ios-cc)
 LDID := $(or $(wildcard ../tools/ldid.macosx-x64),$(shell command -v ldid 2>/dev/null))
 SDK     ?= $(IOS_SDK)
 WARN     = -Wall -Wno-unused-function
-UNDEF    = -Wl,-undefined,dynamic_lookup -Wl,-U,__tlv_bootstrap -Wl,-U,__tlv_atexit \
+# Framework stubs in the 6.1 SDK are REAL Mach-O dylibs (pre-tbd era), so -framework
+# produces LC_LOAD_DYLIB -> dyld loads UIKit/Foundation at launch. -undefined
+# dynamic_lookup is WRONG on iOS: dyld only resolves against ALREADY-loaded images.
+FRAMEWORKS = -framework Foundation -framework UIKit -framework CoreFoundation
+UNDEF    = -Wl,-U,__tlv_bootstrap -Wl,-U,__tlv_atexit \
            -Wl,-U,_openat -Wl,-U,_fstatat -Wl,-U,_renameat -Wl,-U,_unlinkat
 APP      = mclauncher.app
 VER      = 0.2.0
@@ -35,7 +39,7 @@ $(APP)/mclauncher: main.m AppDelegate.m HomeViewController.m JavaLauncher.c poja
 	$(IOSCC) $(WARN) -Ipojav-ref -c HomeViewController.m -o HomeViewController.o
 	$(IOSCC) $(WARN) -Ipojav-ref -c JavaLauncher.c -o JavaLauncher.o
 	$(IOSCC) $(WARN) -Ipojav-ref -c pojav-ref/log.m -o log.o
-	$(IOSCC) -o $(APP)/mclauncher main.o AppDelegate.o HomeViewController.o JavaLauncher.o log.o $(UNDEF)
+	$(IOSCC) -o $(APP)/mclauncher main.o AppDelegate.o HomeViewController.o JavaLauncher.o log.o $(FRAMEWORKS) $(UNDEF)
 	cp Info.plist $(APP)/Info.plist
 	cp icon.png icon@2x.png $(APP)/
 	$(call RETAG,$(APP)/mclauncher)
@@ -46,7 +50,7 @@ console: JavaLauncher.c main.c
 	$(IOSCC) $(WARN) -Ipojav-ref -c main.c -o main_c.o
 	$(IOSCC) $(WARN) -Ipojav-ref -c JavaLauncher.c -o JavaLauncher_c.o
 	$(IOSCC) $(WARN) -Ipojav-ref -c pojav-ref/log.m -o log_c.o
-	$(IOSCC) -o mclauncher main_c.o JavaLauncher_c.o log_c.o $(UNDEF)
+	$(IOSCC) -o mclauncher main_c.o JavaLauncher_c.o log_c.o -framework CoreFoundation -framework Foundation $(UNDEF)
 	$(call RETAG,mclauncher)
 	$(call SIGN,mclauncher)
 	@rm -f main_c.o JavaLauncher_c.o log_c.o
