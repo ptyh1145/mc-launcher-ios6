@@ -35,6 +35,7 @@ $(APP)/mclauncher: main.m AppDelegate.m HomeViewController.m JavaLauncher.c poja
 	$(IOSCC) -o $(APP)/mclauncher main.o AppDelegate.o HomeViewController.o JavaLauncher.o log.o \
 	  -Wl,-undefined,dynamic_lookup $(UNDEF)
 	cp Info.plist $(APP)/Info.plist
+	cp icon.png icon@2x.png $(APP)/
 	$(call SIGN,$(APP)/mclauncher)
 	@rm -f main.o AppDelegate.o HomeViewController.o JavaLauncher.o log.o
 
