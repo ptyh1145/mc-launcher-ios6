@@ -139,6 +139,8 @@ int launchJVM(int argc, char *argv[]) {
 
     resolve_pack_paths();
     debug("pack=%s runtime=%s mc=%s\n", g_pack, g_runtime, g_mc);
+    /* libjli's iOS platform stub locates libjvm via JAVA_HOME */
+    setenv("JAVA_HOME", g_runtime, 1);
 
     /* stdio -> log */
     FILE *logf = fopen(LOG_PATH, "w");
