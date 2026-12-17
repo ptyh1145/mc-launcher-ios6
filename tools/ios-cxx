@@ -1,0 +1,21 @@
+#!/bin/bash
+# ios-cxx — C++ variant of ios-cc: adds libc++ headers from the HOST macOS SDK
+# (the stripped iOS 6.1 SDK has no usr/include/c++/v1; C headers/libs still come from the iOS sysroot).
+set -u
+IOS_SDK="${IOS_SDK:?set IOS_SDK to the iPhoneOS6.1.sdk dir}"
+CLANGXX="${CLANGXX:-$(xcrun --sdk macosx -f clang++)}"
+MACSDK="$(xcrun --sdk macosx --show-sdk-path)"
+LIBCXX_INC="$MACSDK/usr/include/c++/v1"
+
+CPU_FLAGS="-march=armv7-a -mcpu=cortex-a8 -mfpu=vfp3-d16 -mfloat-abi=softfp"
+LINK_ARCH="armv7s"
+MIN_IOS="6.1"
+ARCH_FLAGS="-arch $LINK_ARCH -miphoneos-version-min=$MIN_IOS -isysroot $IOS_SDK -Qunused-arguments -DOS_IOS -Wno-sync-alignment -Wno-error $CPU_FLAGS"
+CXX_ARCH_FLAGS="$ARCH_FLAGS -stdlib=libc++ -isystem $LIBCXX_INC"
+
+args=()
+for a in "$@"; do
+  [[ "$a" == -mmacosx-version-min=* ]] && continue
+  args+=("$a")
+done
+exec "$CLANGXX" $CXX_ARCH_FLAGS "${args[@]}"

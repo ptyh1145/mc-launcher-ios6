@@ -1,0 +1,20 @@
+#!/bin/bash
+# ios-cc — standalone armv7/iOS6.1 cross wrapper (extracted from aarch32-port-jdk8u build-zero-ios6-v3.sh).
+# Env: IOS_SDK (path to iPhoneOS6.1.sdk), CLANG (optional, default: xcrun macosx clang).
+# Strips any -mmacosx-version-min injected by makefiles, pins armv7s Mach-O tag + A4-safe codegen.
+set -u
+IOS_SDK="${IOS_SDK:?set IOS_SDK to the iPhoneOS6.1.sdk dir}"
+CLANG="${CLANG:-$(xcrun --sdk macosx -f clang)}"
+
+CPU_FLAGS="-march=armv7-a -mcpu=cortex-a8 -mfpu=vfp3-d16 -mfloat-abi=softfp"  # A4-safe: forbids VFPv4/NEON
+LINK_ARCH="armv7s"   # Mach-O tag only (new ld64 dropped pure armv7); codegen comes from CPU_FLAGS
+MIN_IOS="6.1"
+
+ARCH_FLAGS="-arch $LINK_ARCH -miphoneos-version-min=$MIN_IOS -isysroot $IOS_SDK -Qunused-arguments -DOS_IOS -Wno-sync-alignment -Wno-error $CPU_FLAGS"
+
+args=()
+for a in "$@"; do
+  [[ "$a" == -mmacosx-version-min=* ]] && continue
+  args+=("$a")
+done
+exec "$CLANG" $ARCH_FLAGS "${args[@]}"
