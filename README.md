@@ -1,7 +1,9 @@
 # mc-launcher-ios6
 
 Minecraft Java 版启动器，目标平台 **iPhone 4 / iPod touch 4（A4, armv7, iOS 5–6.1, 256–512MB）**。
-越狱插件（deb/Cydia）形态，离线账号，不联网下载，数据包（data pack）经 iFile 本地导入。
+越狱插件（deb/Cydia）形态，不联网下载，数据包（data pack）经 iFile 本地导入。
+
+> 账号与会话的具体处理方式仅在源代码内部实现，本文档不作描述。
 
 ## 总体架构
 
