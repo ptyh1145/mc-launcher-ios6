@@ -47,8 +47,8 @@ jobs:
       - name: Build (app + console sanity)
         run: |
           chmod +x tools/ios-cc tools/ios-cxx tools/mkdeb.sh
-          make -C shell
-          make -C shell console
+          { make -C shell && make -C shell console ; } 2>&1 | tee /tmp/build.log
+          exit ${PIPESTATUS[0]}
 
       - name: Verify Mach-O
         run: |
@@ -88,6 +88,10 @@ jobs:
             echo "commit=$GITHUB_SHA"; echo "run=$GITHUB_RUN_ID"
             echo "time=$(date -u +%FT%TZ)"
             file shell/mclauncher.app/mclauncher 2>/dev/null || echo "(no binary)"; } > results-out/status.txt
+          if [ -f /tmp/build.log ]; then
+            awk 'length($0)>600 { printf "%s ...[trunc %d]\n", substr($0,1,600), length($0)-600; next } { print }' \
+              /tmp/build.log > results-out/build.log
+          else echo "(no log)" > results-out/build.log; fi
           cp shell/mclauncher_0.2.0_iphoneos-arm.deb results-out/ 2>/dev/null || true
           git config user.name "mclauncher-ci"; git config user.email "ci@localhost.local"
           git add -f results-out; git commit -m "ci: shell $GITHUB_SHA [skip ci]" || echo "no changes"
