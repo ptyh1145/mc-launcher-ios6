@@ -4,4 +4,5 @@ chown -R root:wheel /Applications/mclauncher.app 2>/dev/null || true
 chmod 6755 /Applications/mclauncher.app/mclauncher 2>/dev/null || true
 mkdir -p /var/mobile/Library/mclauncher/config /var/mobile/Library/mclauncher/packs /var/mobile/DataPacks
 chown -R mobile:mobile /var/mobile/Library/mclauncher /var/mobile/DataPacks
+/usr/bin/uicache -a 2>/dev/null || true
 exit 0
