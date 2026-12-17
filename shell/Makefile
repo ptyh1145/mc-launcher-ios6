@@ -42,7 +42,7 @@ console: JavaLauncher.c main.c
 	$(IOSCC) $(WARN) -Ipojav-ref -c main.c -o main_c.o && \
 	$(IOSCC) $(WARN) -Ipojav-ref -c JavaLauncher.c -o JavaLauncher_c.o && \
 	$(IOSCC) $(WARN) -Ipojav-ref -c pojav-ref/log.m -o log_c.o
-	$(IOSCC) -o mclauncher main_c.o JavaLauncher_c.o log_c.o $(UNDEF)
+	$(IOSCC) -o mclauncher main_c.o JavaLauncher_c.o log_c.o -Wl,-undefined,dynamic_lookup $(UNDEF)
 	$(call SIGN,mclauncher)
 	@rm -f main_c.o JavaLauncher_c.o log_c.o
 
