@@ -86,13 +86,39 @@ JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXDisplay_setGammaRamp
 (JNIEnv *env, jclass c, jobject b) { }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXDisplay_restoreGamma
 (JNIEnv *env, jclass c) { }
-/* nGetDisplayModes / nGetCurrentDisplayMode: Java side uses
- * MacOSXDisplay.getAvailableDisplayModes via nGetDisplayModes(Object) -
- * provide single virtual mode (the UIView size). */
+/* nGetDisplayModes(List) / nGetCurrentDisplayMode(): LWJGL2 hands us an ArrayList
+ * to fill, and Display.create() dereferences current_mode - returning NULL here is
+ * exactly what produced the on-device NPE at Display.getWindowX (line 269).
+ * Build real org.lwjgl.opengl.DisplayMode(w, h, bpp, freq) objects via JNI. */
+static jobject make_display_mode(JNIEnv *env, int w, int h) {
+    jclass dm = (*env)->FindClass(env, "org/lwjgl/opengl/DisplayMode");
+    if (!dm) { (*env)->ExceptionClear(env); return NULL; }
+    jmethodID ctor = (*env)->GetMethodID(env, dm, "<init>", "(IIII)V");
+    if (!ctor) { (*env)->ExceptionClear(env); return NULL; }
+    return (*env)->NewObject(env, dm, ctor, w, h, 32, 60);
+}
+
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXDisplay_nGetDisplayModes
-(JNIEnv *env, jclass c, jobject consumer) { }
+(JNIEnv *env, jclass c, jobject list) {
+    if (!list) return;
+    int w = 480, h = 320;
+    mcl_gl_getSize(&w, &h);
+    if (w <= 0) w = 480;
+    if (h <= 0) h = 320;
+    jclass lc = (*env)->GetObjectClass(env, list);
+    jmethodID add = (*env)->GetMethodID(env, lc, "add", "(Ljava/lang/Object;)Z");
+    if (!add) { (*env)->ExceptionClear(env); return; }
+    jobject dm = make_display_mode(env, w, h);
+    if (dm) (*env)->CallBooleanMethod(env, list, add, dm);
+}
 JNIEXPORT jobject JNICALL Java_org_lwjgl_opengl_MacOSXDisplay_nGetCurrentDisplayMode
-(JNIEnv *env, jclass c) { return 0; }
+(JNIEnv *env, jclass c) {
+    int w = 480, h = 320;
+    mcl_gl_getSize(&w, &h);
+    if (w <= 0) w = 480;
+    if (h <= 0) h = 320;
+    return make_display_mode(env, w, h);
+}
 
 /* ---- context ---- */
 JNIEXPORT jobject JNICALL Java_org_lwjgl_opengl_MacOSXContextImplementation_nCreate
