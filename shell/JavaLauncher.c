@@ -54,6 +54,11 @@ static void path_join(char *out, size_t n, const char *a, const char *b) {
     snprintf(out, n, "%s/%s", a, b);
 }
 
+static void trim_eol(char *s) {
+    size_t l = strlen(s);
+    while (l && (s[l-1] == '\n' || s[l-1] == '\r' || s[l-1] == ' ')) s[--l] = '\0';
+}
+
 static void resolve_pack_paths(void) {
     const char *env_pack = getenv("MCL6_PACK_ROOT");   /* override for tests */
     const char *env_name = getenv("MCL6_PACK_NAME");
@@ -218,6 +223,35 @@ int launchJVM(int argc, char *argv[]) {
             fclose(f);
         }
     }
+    /* Test mode: <pack>/test exists and CFG_ROOT/test-class.txt names a class
+     * (default MCLTest). Runs plain `java -cp <pack>/test <class>` - JRE sanity
+     * check without Minecraft. */
+    int testmode = 0;
+    char tclass[256] = "MCLTest";
+    {
+        char tp[512]; path_join(tp, sizeof(tp), CFG_ROOT, "test-class.txt");
+        FILE *f = fopen(tp, "r");
+        if (f) {
+            if (fgets(tclass, sizeof(tclass), f)) { trim_eol(tclass); testmode = (tclass[0] != '\0'); }
+            fclose(f);
+        }
+    }
+    if (!testmode) {
+        char td[640]; path_join(td, sizeof(td), g_pack, "test");
+        char tmark[640]; path_join(tmark, sizeof(tmark), td, "MCLTest.class");
+        struct stat st;
+        char cfgmark[512]; path_join(cfgmark, sizeof(cfgmark), CFG_ROOT, "test-mode");
+        char pkmark[640]; path_join(pkmark, sizeof(pkmark), td, ".mcl6test");
+        if ((stat(cfgmark, &st) == 0 || stat(pkmark, &st) == 0) && stat(tmark, &st) == 0) testmode = 1;
+    }
+    debug("testmode=%d class=%s\n", testmode, tclass);
+
+    if (testmode) {
+        char tdir[640]; path_join(tdir, sizeof(tdir), g_pack, "test");
+        margv[margc++] = (char*)"-cp";
+        margv[margc++] = strdup(tdir);
+        margv[margc++] = strdup(tclass);
+    } else {
     margv[margc++] = (char*)"-cp";
     margv[margc++] = classpath;
     margv[margc++] = (char*)"net.minecraft.launchwrapper.Launch";
@@ -239,6 +273,7 @@ int launchJVM(int argc, char *argv[]) {
         margv[margc++] = (char*)"--userType=legacy";
         (void)v; (void)adir;
     }
+    } /* !testmode */
     for (int i = 0; i < argc && margc < 510; i++) margv[margc++] = argv[i];
 
     void *libjli_h = dlopen(libjli, RTLD_LAZY | RTLD_GLOBAL);
