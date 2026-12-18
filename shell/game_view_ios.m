@@ -92,10 +92,7 @@ static GameView *g_current;
 }
 - (void)touchesMoved:(NSSet *)ts withEvent:(UIEvent *)e {
     UITouch *t = [ts anyObject];
-    if (t) { CGPoint p = [t locationInView:self]; CGPoint l = [t previousLocationInView:self];
-        extern void mcl_post_mouse(int,int,int,int,int);
-        mcl_post_mouse((int)(p.x-l.x), (int)(l.y-p.y), 0, -1, -1); /* drag delta, no button */
-        [self pressAt:p down:YES]; }
+    if (t) { CGPoint p = [t locationInView:self]; [self pressAt:p down:YES]; }
 }
 - (void)touchesEnded:(NSSet *)ts withEvent:(UIEvent *)e { [self releaseTouch]; }
 - (void)touchesCancelled:(NSSet *)ts withEvent:(UIEvent *)e { [self releaseTouch]; }

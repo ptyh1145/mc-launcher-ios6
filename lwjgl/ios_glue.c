@@ -19,36 +19,14 @@ extern void mcl_gl_getOrigin(int *x, int *y);
 extern long long mcl_time_ns(void);
 extern int  mcl_memsize_mb(void);
 
-/* event ring - the ObjC input layer pushes; we drain into LWJGL queues */
-#define KEY_EV_MAX 256
-#define MSG_EV_MAX 256
+/* event ring lives in the launcher binary (dyld resolves these from the
+ * already-loaded main executable); we only consume. */
+extern int mcl_ev_key(unsigned int *out3);        /* keycode, char, pressed */
+extern int mcl_ev_mouse(int *out5);               /* dx, dy, dz, button, pressed */
+extern void mcl_ev_pos(int *x, int *y, int *wheel);
+extern int mcl_ev_key_down(int kc);
+static int g_focused = 1, g_created = 0;
 #define BTN_MASK_MAX 32
-
-typedef struct { unsigned short keycode; unsigned short character; int pressed; } key_ev;
-typedef struct { int dx, dy, dz, button, pressed; } msg_ev;
-
-static key_ev g_keyq[KEY_EV_MAX]; static int g_key_head, g_key_tail;
-static msg_ev g_msgq[MSG_EV_MAX]; static int g_msg_head, g_msg_tail;
-static char g_key_down[256];
-static char g_btn_down[BTN_MASK_MAX];
-static int  g_mx, g_my, g_mz;
-static int  g_focused = 1, g_active = 1, g_created = 0;
-
-/* called from ObjC (UIKit) side */
-void mcl_post_key(unsigned short kc, unsigned short ch, int down) {
-    int nh = (g_key_head + 1) % KEY_EV_MAX;
-    if (nh != g_key_tail) { g_keyq[g_key_head].keycode = kc; g_keyq[g_key_head].character = ch;
-        g_keyq[g_key_head].pressed = down; g_key_head = nh; }
-    if (kc < 256) g_key_down[kc] = down ? 1 : 0;
-}
-void mcl_post_mouse(int dx, int dy, int dz, int button, int down) {
-    int nh = (g_msg_head + 1) % MSG_EV_MAX;
-    if (nh != g_msg_tail) { g_msgq[g_msg_head].dx = dx; g_msgq[g_msg_head].dy = dy;
-        g_msgq[g_msg_head].dz = dz; g_msgq[g_msg_head].button = button;
-        g_msgq[g_msg_head].pressed = down; g_msg_head = nh; }
-    g_mx += dx; g_my += dy; g_mz += dz;
-    if (button >= 0 && button < BTN_MASK_MAX) g_btn_down[button] = down ? 1 : 0;
-}
 
 /* ---- window peer: ByteBuffer holds our state pointer ---- */
 typedef struct { int x, y, w, h; char title[256]; int resizable; } win_state;
@@ -185,10 +163,10 @@ JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXNativeMouse_nUnregisterMouseL
 /* ---- input (Keyboard/Mouse event queues) ---- */
 JNIEXPORT jboolean JNICALL Java_org_lwjgl_input_Keyboard_nNextKeyboardEvent
 (JNIEnv *env, jclass c, jobject keyBuffer, jboolean doQueue, jboolean doTranslate) {
-    if (g_key_tail == g_key_head) return 0;
-    key_ev *e = &g_keyq[g_key_tail]; g_key_tail = (g_key_tail + 1) % KEY_EV_MAX;
+    unsigned int buf[3];
+    if (!mcl_ev_key(buf)) return 0;
     unsigned int *p = (unsigned int *)(*env)->GetDirectBufferAddress(env, keyBuffer);
-    if (p) { p[0] = e->keycode; p[1] = e->character; p[2] = e->pressed; }
+    if (p) { p[0] = buf[0]; p[1] = buf[1]; p[2] = buf[2]; }
     return 1;
 }
 JNIEXPORT jbooleanArray JNICALL Java_org_lwjgl_input_Keyboard_nGetKeyData
@@ -198,7 +176,7 @@ JNIEXPORT jbooleanArray JNICALL Java_org_lwjgl_input_Keyboard_nGetKeyData
     jbooleanArray out = (*env)->NewBooleanArray(env, n);
     if (out) {
         jboolean *vals = (*env)->GetBooleanArrayElements(env, out, 0);
-        int i; for (i = 0; i + 1 < n; i += 2) { vals[i/2] = g_key_down[(cnt[i]) & 0xFF]; }
+        int i; for (i = 0; i + 1 < n; i += 2) { vals[i/2] = mcl_ev_key_down(cnt[i] & 0xFF); }
         (*env)->ReleaseBooleanArrayElements(env, out, vals, 0);
     }
     (*env)->ReleaseIntArrayElements(env, keyCounters, cnt, JNI_ABORT);
@@ -206,20 +184,20 @@ JNIEXPORT jbooleanArray JNICALL Java_org_lwjgl_input_Keyboard_nGetKeyData
 }
 JNIEXPORT jboolean JNICALL Java_org_lwjgl_input_Mouse_nNextMouseEvent
 (JNIEnv *env, jclass c, jobject buttonCounters, jboolean ignoreMouseWheel, jobject argBuffer) {
-    if (g_msg_tail == g_msg_head) return 0;
-    msg_ev *e = &g_msgq[g_msg_tail]; g_msg_tail = (g_msg_tail + 1) % MSG_EV_MAX;
+    int ev5[5];
+    if (!mcl_ev_mouse(ev5)) return 0;
     if (argBuffer) {
         int *p = (int *)(*env)->GetDirectBufferAddress(env, argBuffer);
-        if (p) { p[0] = e->dx; p[1] = e->dy; p[2] = e->dz; p[3] = e->button; p[4] = e->pressed; }
+        if (p) { p[0] = ev5[0]; p[1] = ev5[1]; p[2] = ev5[2]; p[3] = ev5[3]; p[4] = ev5[4]; }
     }
     return 1;
 }
-JNIEXPORT jint JNICALL Java_org_lwjgl_input_Mouse_nGetX(JNIEnv *env, jclass c, jobject b) { return g_mx; }
-JNIEXPORT jint JNICALL Java_org_lwjgl_input_Mouse_nGetY(JNIEnv *env, jclass c, jobject b) { return g_my; }
-JNIEXPORT jint JNICALL Java_org_lwjgl_input_Mouse_nGetDWheel(JNIEnv *env, jclass c, jobject b) { return g_mz; }
+JNIEXPORT jint JNICALL Java_org_lwjgl_input_Mouse_nGetX(JNIEnv *env, jclass c, jobject b) { int x,y,w; mcl_ev_pos(&x,&y,&w); return x; }
+JNIEXPORT jint JNICALL Java_org_lwjgl_input_Mouse_nGetY(JNIEnv *env, jclass c, jobject b) { int x,y,w; mcl_ev_pos(&x,&y,&w); return y; }
+JNIEXPORT jint JNICALL Java_org_lwjgl_input_Mouse_nGetDWheel(JNIEnv *env, jclass c, jobject b) { int x,y,w; mcl_ev_pos(&x,&y,&w); return w; }
 JNIEXPORT void JNICALL Java_org_lwjgl_input_Mouse_nSetClip(JNIEnv *env, jclass c, jobject b, jboolean clip) { }
 JNIEXPORT jboolean JNICALL Java_org_lwjgl_input_Mouse_nIsClipMouseCoordinatesToWindow(JNIEnv *env, jclass c, jobject b) { return 0; }
-JNIEXPORT void JNICALL Java_org_lwjgl_input_Mouse_nSetCursorPosition(JNIEnv *env, jclass c, jobject b, jint x, jint y) { g_mx = x; g_my = y; }
+JNIEXPORT void JNICALL Java_org_lwjgl_input_Mouse_nSetCursorPosition(JNIEnv *env, jclass c, jobject b, jint x, jint y) { }
 
 /* ---- sys ---- */
 JNIEXPORT jlong JNICALL Java_org_lwjgl_System_SysUtil_nGetCurrentTime(JNIEnv *env, jclass c) { return (jlong)mcl_time_ns(); }
