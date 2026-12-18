@@ -90,7 +90,10 @@ public class GenGl11 {
 
         String cRet = cret(ret);
         String cArgs = cArgTypes(splitTypes(params));
-        if (ret.equals("V")) {
+        if (ret.startsWith("Ljava/lang/String;")) {
+            o.println("  const char *r = ((const char*(*)(" + cArgs + "))fn)(" + call + ");");
+            o.println("  return r ? (*env)->NewStringUTF(env, r) : NULL;");
+        } else if (ret.equals("V")) {
             o.println("  ((" + cRet + "(*)(" + cArgs + "))fn)(" + call + ");");
         } else {
             o.println("  return ((" + cRet + "(*)(" + cArgs + "))fn)(" + call + ");");

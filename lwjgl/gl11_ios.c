@@ -473,7 +473,8 @@ JNIEXPORT jobject JNICALL Java_org_lwjgl_opengl_GL11_nglGetString
 (JNIEnv *env, jclass c, jint a0) {
   void *fn = sym("glGetString");
   if (!fn) { return 0; }
-  return ((void*(*)(unsigned int))fn)((unsigned int)a0);
+  const char *r = ((const char*(*)(unsigned int))fn)((unsigned int)a0);
+  return r ? (*env)->NewStringUTF(env, r) : NULL;
 }
 
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL11_nglMaterialfv
@@ -2874,7 +2875,8 @@ JNIEXPORT jobject JNICALL Java_org_lwjgl_opengl_GL30_nglGetStringi
 (JNIEnv *env, jclass c, jint a0, jint a1) {
   void *fn = sym("glGetStringi");
   if (!fn) { return 0; }
-  return ((void*(*)(unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1);
+  const char *r = ((const char*(*)(unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1);
+  return r ? (*env)->NewStringUTF(env, r) : NULL;
 }
 
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglClearBufferiv
