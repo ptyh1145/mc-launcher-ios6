@@ -246,7 +246,49 @@ int launchJVM(int argc, char *argv[]) {
     }
     debug("testmode=%d class=%s\n", testmode, tclass);
 
-    if (testmode) {
+    /* Generic launch: <pack>/launch.class (single line main class) +
+     * <pack>/launch.args (one argv token per line; {user} {gameDir} {mc} are
+     * substituted). Enables non-FML versions (alpha/beta/rel direct entry). */
+    int generic = 0;
+    {
+        char lc[640]; path_join(lc, sizeof(lc), g_pack, "launch.class");
+        FILE *f = fopen(lc, "r");
+        char mainCls[256];
+        if (f && fgets(mainCls, sizeof(mainCls), f) && mainCls[0] != '\0') {
+            trim_eol(mainCls);
+            fclose(f);
+            char la[640]; path_join(la, sizeof(la), g_pack, "launch.args");
+            FILE *fa = fopen(la, "r");
+            margv[margc++] = (char*)"-cp";
+            if (classpath[0]) classpath[strlen(classpath)-1] = '\0'; /* drop trailing ':' */
+            margv[margc++] = classpath[0] ? classpath : (char*)g_mc;
+            margv[margc++] = strdup(mainCls);
+            if (fa) {
+                char line[1024];
+                while (fgets(line, sizeof(line), fa) && margc < 500) {
+                    trim_eol(line);
+                    if (!line[0] || line[0] == '#') continue;
+                    char out[1024]; size_t o = 0;
+                    for (const char *q = line; *q && o < sizeof(out)-1; ) {
+                        if (q[0]=='{' && q[1]=='u' && q[2]=='s' && q[3]=='e' && q[4]=='r' && q[5]=='}') {
+                            o += (size_t)snprintf(out+o, sizeof(out)-o, "%s", profile); q += 6;
+                        } else if (q[0]=='{' && q[1]=='g' && q[2]=='a' && q[3]=='m' && q[4]=='e' && q[5]=='D' && q[6]=='i' && q[7]=='r' && q[8]=='}') {
+                            o += (size_t)snprintf(out+o, sizeof(out)-o, "%s", g_mc); q += 9;
+                        } else if (q[0]=='{' && q[1]=='m' && q[2]=='c' && q[3]=='}') {
+                            o += (size_t)snprintf(out+o, sizeof(out)-o, "%s", g_mc); q += 4;
+                        } else out[o++] = *q++;
+                    }
+                    out[o] = '\0';
+                    margv[margc++] = strdup(out);
+                }
+                fclose(fa);
+            }
+            generic = 1;
+            debug("generic launch: %s\n", mainCls);
+        } else if (f) fclose(f);
+    }
+    if (generic) { /* args done */ }
+    else if (testmode) {
         char tdir[640]; path_join(tdir, sizeof(tdir), g_pack, "test");
         margv[margc++] = (char*)"-cp";
         margv[margc++] = strdup(tdir);
