@@ -20,6 +20,7 @@
 #include "JavaLauncher.h"
 
 __attribute__((weak)) extern void mcl_install_game_view(void);
+__attribute__((weak)) extern void mcl_gl_getSize(int *w, int *h);
 
 /* ---- paths ----
  * Packs are imported by the user with iFile into /var/mobile/DataPacks/<name>.zip;
@@ -217,6 +218,17 @@ int launchJVM(int argc, char *argv[]) {
     char dlp[1024];  snprintf(dlp, sizeof(dlp), "-Djava.library.path=%s", natives);
     char uhome[1024];snprintf(uhome, sizeof(uhome), "-Duser.home=%s", g_mc);
     char adir[1024]; snprintf(adir, sizeof(adir), "-Dminecraft.assets.dir=%s/assets", g_mc);
+    /* AWT window layer: pure-Java Toolkit/GraphicsEnvironment from mc/patch
+     * (lwjglpatch.jar) - the Cocoa CToolkit/CGraphicsEnvironment need
+     * libawt_lwawt + AppKit which cannot exist on iOS (Pojav-style
+     * awt.toolkit override, JDK8 Toolkit.java:854). */
+    int sw = 480, sh = 320;
+    if (&mcl_gl_getSize != NULL) mcl_gl_getSize(&sw, &sh);
+    if (sw <= 0) sw = 480; if (sh <= 0) sh = 320;
+    char awtk[64];  snprintf(awtk, sizeof(awtk), "-Dawt.toolkit=ios.awt.IOSToolkit");
+    char awge[96];  snprintf(awge, sizeof(awge), "-Djava.awt.graphicsenv=ios.awt.IOSGraphicsEnvironment");
+    char aww[64];   snprintf(aww, sizeof(aww), "-Dmcl.screen.width=%d", sw);
+    char awh[64];   snprintf(awh, sizeof(awh), "-Dmcl.screen.height=%d", sh);
 
     margv[margc++] = (char*)"java";
     margv[margc++] = xmxopt;
@@ -227,6 +239,10 @@ int launchJVM(int argc, char *argv[]) {
     margv[margc++] = dlp;
     margv[margc++] = uhome;
     margv[margc++] = adir;
+    margv[margc++] = awtk;
+    margv[margc++] = awge;
+    margv[margc++] = aww;
+    margv[margc++] = awh;
     /* extra args from CFG_ROOT/jvm-args.txt, one token per line (advanced users) */
     {
         char p[512]; path_join(p, sizeof(p), CFG_ROOT, "jvm-args.txt");
