@@ -28,6 +28,9 @@ jobs:
           SDK=$(echo /tmp/sdk/iPhoneOS*.sdk)
           find "$SDK/usr/lib" -name '*.tbd' -print0 | xargs -0 -I{} sed -i '' -E 's/^platform:[[:space:]]*\(null\)/platform:              ios/' {} || true
           find "$SDK/System/Library/Frameworks" -name '*.tbd' -print0 2>/dev/null | xargs -0 -I{} sed -i '' -E 's/^platform:[[:space:]]*\(null\)/platform:              ios/' {} || true
+          # Foundation/OpenGLES reexport /usr/lib/libobjc.A.dylib by literal path (same as shell workflow)
+          [ -f "$SDK/usr/lib/libobjc.tbd" ] && cp "$SDK/usr/lib/libobjc.tbd" "$SDK/usr/lib/libobjc.A.dylib.tbd"
+          [ -f "$SDK/usr/lib/libobjc.tbd" ] && cp "$SDK/usr/lib/libobjc.tbd" "$SDK/usr/lib/libobjc.A.dylib"
           echo "IOS_SDK=$SDK" >> $GITHUB_ENV
 
       - name: Compile liblwjgl (armv7s tag -> retag armv7, iOS 6 min)
