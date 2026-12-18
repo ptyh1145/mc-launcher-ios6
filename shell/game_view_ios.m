@@ -1,0 +1,135 @@
+/* game_view_ios.m - EAGL GLES1 view for the lwjgl2 path.
+ * SGX535 (A4/A5) runs GLES1 -> LWJGL GL11 maps almost 1:1. */
+#import <UIKit/UIKit.h>
+#import <OpenGLES/EAGL.h>
+#import <OpenGLES/ES1/gl.h>
+#import <OpenGLES/ES1/glext.h>
+
+
+@interface GameView : UIView {
+    EAGLContext *_ctx; GLuint _fb, _rb, _depth; GLint _w, _h;
+}
+- (NSInteger)surfW; - (NSInteger)surfH; - (void)bindGL; - (void)swapPresent;
++ (GameView *)current;
+@end
+@interface GameLayer : CAEAGLLayer
+@end
+@implementation GameLayer
+- (id)initWithFrame:(CGRect)f {
+    self = [super initWithFrame:f];
+    self.opaque = YES;
+    self.contentsScale = 1.0;
+    self.drawableProperties = [NSDictionary dictionaryWithObjectsAndKeys:
+        [NSNumber numberWithBool:NO], kEAGLDrawablePropertyRetainedBacking,
+        kEAGLColorFormatRGBA8, kEAGLDrawablePropertyColorFormat, nil];
+    return self;
+}
+@end
+
+@implementation GameView
+
++ (Class)layerClass { return [GameLayer class]; }
+
+- (id)initWithFrame:(CGRect)frame {
+    self = [super initWithFrame:frame];
+    _ctx = [[EAGLContext alloc] initWithAPI:kEAGLRenderingAPIOpenGLES1];
+    if (!_ctx) _ctx = [[EAGLContext alloc] initWithAPI:kEAGLRenderingAPIOpenGLES2];
+    [self setupBuffers];
+    return self;
+}
+
+- (void)setupBuffers {
+    if (![EAGLContext setCurrentContext:_ctx]) return;
+    if (_fb == 0) glGenFramebuffersOES(1, &_fb);
+    if (_rb == 0) glGenRenderbuffersOES(1, &_rb);
+    glBindFramebufferOES(GL_FRAMEBUFFER_OES, _fb);
+    glBindRenderbufferOES(GL_RENDERBUFFER_OES, _rb);
+    [_ctx renderbufferStorage:GL_RENDERBUFFER_OES fromDrawable:(CAEAGLLayer *)self.layer];
+    glFramebufferRenderbufferOES(GL_FRAMEBUFFER_OES, GL_COLOR_ATTACHMENT0_OES, GL_RENDERBUFFER_OES, _rb);
+    if (_depth == 0) glGenRenderbuffersOES(1, &_depth);
+    glBindRenderbufferOES(GL_RENDERBUFFER_OES, _depth);
+    [_ctx renderbufferStorage:GL_RENDERBUFFER_OES fromDrawable:(CAEAGLLayer *)self.layer];
+    glFramebufferRenderbufferOES(GL_FRAMEBUFFER_OES, GL_DEPTH_ATTACHMENT_OES, GL_RENDERBUFFER_OES, _depth);
+    glGetRenderbufferParameterivOES(GL_RENDERBUFFER_OES, GL_RENDERBUFFER_WIDTH_OES, &_w);
+    glGetRenderbufferParameterivOES(GL_RENDERBUFFER_OES, GL_RENDERBUFFER_HEIGHT_OES, &_h);
+    glBindRenderbufferOES(GL_RENDERBUFFER_OES, _rb);
+
+    /* LWJGL1-era defaults the game expects */
+    glEnable(GL_DEPTH_TEST);
+    glShadeModel(GL_SMOOTH);
+    glClearColor(0.53f, 0.81f, 0.92f, 1.0f); /* MC sky blue */
+    glEnable(GL_CULL_FACE);
+    glMatrixMode(GL_PROJECTION);
+}
+
+- (void)layoutSubviews { [self setupBuffers]; }
+
+- (void)swapPresent {
+    if (![EAGLContext setCurrentContext:_ctx]) return;
+    glBindRenderbufferOES(GL_RENDERBUFFER_OES, _rb);
+    [_ctx renderbufferStorage:GL_RENDERBUFFER_OES fromDrawable:(CAEAGLLayer *)self.layer];
+    glFramebufferRenderbufferOES(GL_FRAMEBUFFER_OES, GL_COLOR_ATTACHMENT0_OES, GL_RENDERBUFFER_OES, _rb);
+    glGetRenderbufferParameterivOES(GL_RENDERBUFFER_OES, GL_RENDERBUFFER_WIDTH_OES, &_w);
+    glGetRenderbufferParameterivOES(GL_RENDERBUFFER_OES, GL_RENDERBUFFER_HEIGHT_OES, &_h);
+    glViewport(0, 0, _w, _h);
+    [_ctx presentRenderbuffer:GL_RENDERBUFFER_OES];
+}
+
+- (NSInteger)surfW { return _w; }
+- (NSInteger)surfH { return _h; }
+- (void)bindGL { [EAGLContext setCurrentContext:_ctx]; glBindRenderbufferOES(GL_RENDERBUFFER_OES, _rb); }
+
+/* touch -> pointer queue (RubyDung uses mouse buttons; map primary touch) */
+static GameView *g_current;
+- (void)didMoveToWindow { if (self.window) g_current = self; }
++ (GameView *)current { return g_current; }
+
+- (void)touchesBegan:(NSSet *)ts withEvent:(UIEvent *)e {
+    UITouch *t = [ts anyObject];
+    if (t) { CGPoint p = [t locationInView:self]; [self pressAt:p down:YES]; }
+}
+- (void)touchesMoved:(NSSet *)ts withEvent:(UIEvent *)e {
+    UITouch *t = [ts anyObject];
+    if (t) { CGPoint p = [t locationInView:self]; CGPoint l = [t previousLocationInView:self];
+        extern void mcl_post_mouse(int,int,int,int,int);
+        mcl_post_mouse((int)(p.x-l.x), (int)(l.y-p.y), 0, -1, -1); /* drag delta, no button */
+        [self pressAt:p down:YES]; }
+}
+- (void)touchesEnded:(NSSet *)ts withEvent:(UIEvent *)e { [self releaseTouch]; }
+- (void)touchesCancelled:(NSSet *)ts withEvent:(UIEvent *)e { [self releaseTouch]; }
+
+- (void)pressAt:(CGPoint)p down:(BOOL)down {
+    extern void mcl_post_mouse(int,int,int,int,int);
+    /* position event (button -1 signals move-only in our ring) then button0 */
+    mcl_post_mouse((int)p.x, (int)(self.bounds.size.height - p.y), 0, -1, -1);
+    mcl_post_mouse(0, 0, 0, 0, down ? 1 : 0);
+}
+- (void)releaseTouch {
+    extern void mcl_post_mouse(int,int,int,int,int);
+    mcl_post_mouse(0, 0, 0, 0, 0);
+}
+@end
+
+/* C entry points consumed by liblwjgl glue (ios_glue.c externs) */
+void mcl_gl_makeCurrent_pub(void) { [[GameView current] bindGL]; }
+void mcl_gl_swap_pub(void) { [[GameView current] swapPresent]; }
+void mcl_gl_size_pub(int *w, int *h) { GameView *v = [GameView current]; if (v) { *w = (int)v.surfW; *h = (int)v.surfH; } else { *w = 480; *h = 320; } }
+
+UIView *mcl_make_game_view(void) {
+    UIWindow *win = [[UIApplication sharedApplication] keyWindow];
+    CGRect fr = win ? win.bounds : [UIScreen mainScreen].bounds;
+    GameView *v = [[GameView alloc] initWithFrame:fr];
+    if (win) {
+        UIView *host = [[win rootViewController] view];
+        [host addSubview:v];
+        v.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        [host sendSubviewToBack:v];
+    }
+    return v;
+}
+
+/* C entry used by JavaLauncher (any thread safe) */
+#include <dispatch/dispatch.h>
+void mcl_install_game_view(void) {
+    dispatch_async(dispatch_get_main_queue(), ^{ mcl_make_game_view(); });
+}

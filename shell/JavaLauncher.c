@@ -19,6 +19,8 @@
 #include "log.h"
 #include "JavaLauncher.h"
 
+__attribute__((weak)) extern void mcl_install_game_view(void);
+
 /* ---- paths ----
  * Packs are imported by the user with iFile into /var/mobile/DataPacks/<name>.zip;
  * on first launch the shell unpacks to PACKS_ROOT/<name>/. The active pack name and
@@ -245,6 +247,7 @@ int launchJVM(int argc, char *argv[]) {
         if ((stat(cfgmark, &st) == 0 || stat(pkmark, &st) == 0) && stat(tmark, &st) == 0) testmode = 1;
     }
     debug("testmode=%d class=%s\n", testmode, tclass);
+    if (!testmode && &mcl_install_game_view != NULL) mcl_install_game_view();
 
     /* Generic launch: <pack>/launch.class (single line main class) +
      * <pack>/launch.args (one argv token per line; {user} {gameDir} {mc} are
