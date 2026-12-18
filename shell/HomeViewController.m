@@ -1,6 +1,7 @@
 /* HomeViewController - iOS 6.1 compatible, programmatic frames only.
  * Layout: pack list, profile name, memory (user-adjustable), JVM args, launch button. */
-#import "HomeViewController.h"`n#import "miniunzip.h"
+#import "HomeViewController.h"
+#import "miniunzip.h"
 
 #define CFG_ROOT  "/var/mobile/Library/mclauncher/config"
 #define PACKS_ROOT "/var/mobile/Library/mclauncher/packs"
