@@ -4,6 +4,7 @@
 #include <stdio.h>
 
 void mcl_install_game_view(void) { /* console variant: no UIKit surface */ }
+void mcl_gl_getSize(int *w, int *h) { if (w) *w = 480; if (h) *h = 320; }
 extern int launchJVM(int argc, char *argv[]);
 
 int main(int argc, char *argv[]) {
