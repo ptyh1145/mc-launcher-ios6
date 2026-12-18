@@ -14,6 +14,7 @@ WARN     = -Wall -Wno-unused-function
 # produces LC_LOAD_DYLIB -> dyld loads UIKit/Foundation at launch. -undefined
 # dynamic_lookup is WRONG on iOS: dyld only resolves against ALREADY-loaded images.
 FRAMEWORKS = -framework Foundation -framework UIKit -framework CoreFoundation -framework OpenGLES -framework QuartzCore
+EXPORTS  = -Wl,-exported_symbols_list,exported-symbols.txt
 UNDEF    = -Wl,-U,__tlv_bootstrap -Wl,-U,__tlv_atexit \
            -Wl,-U,_openat -Wl,-U,_fstatat -Wl,-U,_renameat -Wl,-U,_unlinkat
 APP      = mclauncher.app
@@ -41,7 +42,7 @@ $(APP)/mclauncher: main.m AppDelegate.m HomeViewController.m JavaLauncher.c brid
 	$(IOSCC) $(WARN) -Ipojav-ref -c bridge_shim.m -o bridge_shim.o
 	$(IOSCC) $(WARN) -Ipojav-ref -c game_view_ios.m -o game_view_ios.o
 	$(IOSCC) $(WARN) -Ipojav-ref -c pojav-ref/log.m -o log.o
-	$(IOSCC) -o $(APP)/mclauncher main.o AppDelegate.o HomeViewController.o JavaLauncher.o bridge_shim.o game_view_ios.o log.o $(FRAMEWORKS) $(UNDEF)
+	$(IOSCC) -o $(APP)/mclauncher main.o AppDelegate.o HomeViewController.o JavaLauncher.o bridge_shim.o game_view_ios.o log.o $(FRAMEWORKS) $(UNDEF) $(EXPORTS)
 	cp Info.plist $(APP)/Info.plist
 	cp icon.png icon@2x.png $(APP)/
 	$(call RETAG,$(APP)/mclauncher)

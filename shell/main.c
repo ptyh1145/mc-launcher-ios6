@@ -3,6 +3,7 @@
  * shell -> libjli.dylib -> JVM -> launchwrapper -> MC. */
 #include <stdio.h>
 
+void mcl_install_game_view(void) { /* console variant: no UIKit surface */ }
 extern int launchJVM(int argc, char *argv[]);
 
 int main(int argc, char *argv[]) {

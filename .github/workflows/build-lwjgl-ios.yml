@@ -73,4 +73,4 @@ jobs:
           gzip -c lwjgl/liblwjgl.jnilib > lwjgl-out/liblwjgl.jnilib.gz 2>/dev/null || true
           git config user.name "mclauncher-ci"; git config user.email "ci@localhost.local"
           git add -f lwjgl-out; git commit -m "ci: lwjgl $GITHUB_SHA [skip ci]" || echo "no changes"
-          git push -f origin HEAD:results 2>&1 | tail -1
+          git push -f origin HEAD:results-lwjgl 2>&1 | tail -1
