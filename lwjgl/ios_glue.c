@@ -207,7 +207,7 @@ JNIEXPORT jlong JNICALL Java_org_lwjgl_System_SysUtil_nGetMemorySize(JNIEnv *env
  * Discovered on-device: UnsatisfiedLinkError org.lwjgl.DefaultSysImplementation
  * .getPointerSize()I - Sys.<clinit> needs these before Display ever runs. */
 JNIEXPORT jint JNICALL Java_org_lwjgl_DefaultSysImplementation_getPointerSize(JNIEnv *env, jclass c) { return 4; }
-JNIEXPORT jint JNICALL Java_org_lwjgl_DefaultSysImplementation_getJNIVersion(JNIEnv *env, jclass c) { return (jint)(*env)->GetVersion(env); }
+JNIEXPORT jint JNICALL Java_org_lwjgl_DefaultSysImplementation_getJNIVersion(JNIEnv *env, jclass c) { return 25; }
 JNIEXPORT void JNICALL Java_org_lwjgl_DefaultSysImplementation_setDebug(JNIEnv *env, jclass c, jboolean d) { }
 JNIEXPORT void JNICALL Java_org_lwjgl_DefaultSysImplementation_alert(JNIEnv *env, jclass c, jstring t, jstring m) { }
 
