@@ -33,7 +33,7 @@ endef
 
 all: $(APP)/mclauncher
 
-$(APP)/mclauncher: main.m AppDelegate.m HomeViewController.m JavaLauncher.c bridge_shim.m game_view_ios.m pojav-ref/log.m
+$(APP)/mclauncher: main.m AppDelegate.m HomeViewController.m JavaLauncher.c bridge_shim.m game_view_ios.m miniunzip.c pojav-ref/log.m
 	@mkdir -p $(APP)
 	$(IOSCC) $(WARN) -Ipojav-ref -c main.m -o main.o
 	$(IOSCC) $(WARN) -Ipojav-ref -c AppDelegate.m -o AppDelegate.o
@@ -41,8 +41,9 @@ $(APP)/mclauncher: main.m AppDelegate.m HomeViewController.m JavaLauncher.c brid
 	$(IOSCC) $(WARN) -Ipojav-ref -c JavaLauncher.c -o JavaLauncher.o
 	$(IOSCC) $(WARN) -Ipojav-ref -c bridge_shim.m -o bridge_shim.o
 	$(IOSCC) $(WARN) -Ipojav-ref -c game_view_ios.m -o game_view_ios.o
+	$(IOSCC) $(WARN) -Ipojav-ref -c miniunzip.c -o miniunzip.o
 	$(IOSCC) $(WARN) -Ipojav-ref -c pojav-ref/log.m -o log.o
-	$(IOSCC) -o $(APP)/mclauncher main.o AppDelegate.o HomeViewController.o JavaLauncher.o bridge_shim.o game_view_ios.o log.o $(FRAMEWORKS) $(UNDEF) $(EXPORTS)
+	$(IOSCC) -o $(APP)/mclauncher main.o AppDelegate.o HomeViewController.o JavaLauncher.o bridge_shim.o game_view_ios.o miniunzip.o log.o $(FRAMEWORKS) $(UNDEF) $(EXPORTS)
 	cp Info.plist $(APP)/Info.plist
 	cp icon.png icon@2x.png $(APP)/
 	$(call RETAG,$(APP)/mclauncher)

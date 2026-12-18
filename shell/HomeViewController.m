@@ -1,6 +1,6 @@
 /* HomeViewController - iOS 6.1 compatible, programmatic frames only.
  * Layout: pack list, profile name, memory (user-adjustable), JVM args, launch button. */
-#import "HomeViewController.h"
+#import "HomeViewController.h"`n#import "miniunzip.h"
 
 #define CFG_ROOT  "/var/mobile/Library/mclauncher/config"
 #define PACKS_ROOT "/var/mobile/Library/mclauncher/packs"
@@ -106,7 +106,39 @@ static void WriteCfg(NSString *file, NSString *text) {
     _logView.backgroundColor = [UIColor colorWithRed:0.07 green:0.07 blue:0.08 alpha:1.0];
     _logView.textColor = [UIColor colorWithRed:0.75 green:0.85 blue:0.75 alpha:1.0];
     [self.view addSubview:_logView];
-    [self appendLog:@"Ready. Put pack.zip in /var/mobile/DataPacks, then pick it below."];
+    [self appendLog:@"Ready. Drop a pack.zip into /var/mobile/DataPacks - it is imported automatically."];
+    [self importPendingZips];
+}
+
+/* In-app instance import: any /var/mobile/DataPacks/*.zip that has no matching
+ * directory under PACKS_ROOT is unpacked there (no iFile / no unzip binary). */
+- (void)importPendingZips {
+    static NSString *const SRC = @"/var/mobile/DataPacks";
+    NSFileManager *fm = [NSFileManager defaultManager];
+    NSArray *entries = [fm contentsOfDirectoryAtPath:SRC error:NULL];
+    if (!entries || ![entries count]) return;
+
+    int imported = 0;
+    for (NSString *name in entries) {
+        if (![name hasSuffix:@".zip"]) continue;
+        NSString *stem = [name substringToIndex:[name length] - 4];
+        if (![stem length]) continue;
+        NSString *target = [NSString stringWithFormat:@"%@/%@", @PACKS_ROOT, stem];
+        if ([fm fileExistsAtPath:target]) continue;
+
+        [fm createDirectoryAtPath:target withIntermediateDirectories:YES attributes:NULL error:NULL];
+        char err[256]; err[0] = '\0';
+        int rc = miniunzip_extract([[NSString stringWithFormat:@"%@/%@", SRC, name] UTF8String],
+                                   [target UTF8String], err, sizeof(err));
+        if (rc == 0) {
+            [self appendLog:[NSString stringWithFormat:@"Imported pack '%@'", stem]];
+            imported++;
+        } else {
+            [self appendLog:[NSString stringWithFormat:@"Import '%@' failed (rc=%d): %s", stem, rc, err]];
+            [fm removeItemAtPath:target error:NULL];
+        }
+    }
+    if (imported) [self scanPacks];
 }
 
 - (void)addSectionLabel:(NSString *)text y:(CGFloat)y {
@@ -214,7 +246,7 @@ static void WriteCfg(NSString *file, NSString *text) {
     NSString *name = _packs[ip.row];
     WriteCfg(@"selected-pack.txt", name);
     [self appendLog:[NSString stringWithFormat:@"Selected pack: %@", name]];
-    [self appendLog:@"(New pack.zip takes effect after launcher restart - unpack handled by shell)"];
+    [self importPendingZips];
 }
 
 - (BOOL)textFieldShouldReturn:(UITextField *)f { [f resignFirstResponder]; return YES; }
