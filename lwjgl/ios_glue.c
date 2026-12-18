@@ -28,8 +28,24 @@ extern int mcl_ev_key_down(int kc);
 static int g_focused = 1, g_created = 0;
 #define BTN_MASK_MAX 32
 
-/* ---- window peer: ByteBuffer holds our state pointer ---- */
+/* ---- window peer ----
+ * LWJGL2 convention: the returned ByteBuffer *contents* hold a pointer to the
+ * real native struct (common.h: get_ptr() = *(void**)GetDirectBufferAddress(b)).
+ * Handing back NewDirectByteBuffer(struct) instead makes every later call
+ * dereference struct bytes as a pointer -> wild address, SIGSEGV on device. */
 typedef struct { int x, y, w, h; char title[256]; int resizable; } win_state;
+
+static jobject new_ptr_buffer(JNIEnv *env, void *p) {
+    void **slot = (void **)malloc(sizeof(void *));
+    *slot = p;
+    return (*env)->NewDirectByteBuffer(env, slot, sizeof(void *));
+}
+static void *deref_ptr(JNIEnv *env, jobject b) {
+    void **slot;
+    if (!b) return NULL;
+    slot = (void **)(*env)->GetDirectBufferAddress(env, b);
+    return slot ? *slot : NULL;
+}
 
 /* descriptor: (IIIIZZZZZZLjava/nio/ByteBuffer;Ljava/nio/ByteBuffer;)
  *            -> 4 ints, 6 booleans, 2 buffers. Getting this arity wrong makes
@@ -47,11 +63,11 @@ JNIEXPORT jobject JNICALL Java_org_lwjgl_opengl_MacOSXDisplay_nCreateWindow
     mcl_gl_getOrigin(&s->x, &s->y);
     s->resizable = resizable;
     g_created = 1;
-    return (*env)->NewDirectByteBuffer(env, s, 8);
+    return new_ptr_buffer(env, s);
 }
 
 static win_state *peer(JNIEnv *env, jobject buf) {
-    return (win_state *)(*env)->GetDirectBufferAddress(env, buf);
+    return (win_state *)deref_ptr(env, buf);
 }
 
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXDisplay_nDestroyWindow
@@ -66,9 +82,11 @@ JNIEXPORT jint JNICALL Java_org_lwjgl_opengl_MacOSXDisplay_nGetWidth
 JNIEXPORT jint JNICALL Java_org_lwjgl_opengl_MacOSXDisplay_nGetHeight
 (JNIEnv *env, jclass c, jobject b) { return peer(env, b)->h; }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXDisplay_nSetTitle
-(JNIEnv *env, jclass c, jobject b, jobject t) {
-    const char *s = (*env)->GetStringUTFChars(env, t, 0);
-    strncpy(peer(env, b)->title, s, 255); (*env)->ReleaseStringUTFChars(env, t, s);
+(JNIEnv *env, jclass c, jobject b, jobject titleBuf) {
+    win_state *s = peer(env, b);
+    char *p = s ? s->title : NULL;
+    const char *src = titleBuf ? (const char *)(*env)->GetDirectBufferAddress(env, titleBuf) : NULL;
+    if (p && src) { strncpy(p, src, 255); p[255] = 0; }
 }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXDisplay_nSetResizable
 (JNIEnv *env, jclass c, jobject b, jboolean r) { peer(env, b)->resizable = r; }
@@ -128,7 +146,7 @@ JNIEXPORT jobject JNICALL Java_org_lwjgl_opengl_MacOSXDisplay_nGetCurrentDisplay
 /* ---- context ---- */
 JNIEXPORT jobject JNICALL Java_org_lwjgl_opengl_MacOSXContextImplementation_nCreate
 (JNIEnv *env, jclass c, jobject share, jobject attribs) {
-    void *p = calloc(1, 8); return (*env)->NewDirectByteBuffer(env, p, 8);
+    return new_ptr_buffer(env, calloc(1, 16));
 }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXContextImplementation_nDestroy
 (JNIEnv *env, jclass c, jobject p) { }
@@ -165,14 +183,14 @@ JNIEXPORT jlong JNICALL Java_org_lwjgl_opengl_GLContext_ngetFunctionAddress(JNIE
 
 /* ---- peer infos (no-ops; everything is the single UIView surface) ---- */
 JNIEXPORT jobject JNICALL Java_org_lwjgl_opengl_MacOSXPeerInfo_createHandle(JNIEnv *env, jclass c) {
-    void *p = calloc(1, 16); return (*env)->NewDirectByteBuffer(env, p, 16);
+    return new_ptr_buffer(env, calloc(1, 16));
 }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXPeerInfo_nDestroy(JNIEnv *env, jclass c, jobject b) { }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXPeerInfo_nChoosePixelFormat
 (JNIEnv *env, jclass c, jobject b, jobject fmt, jboolean a, jboolean b2, jboolean c2, jboolean d2, jboolean e2) { }
 JNIEXPORT jobject JNICALL Java_org_lwjgl_opengl_MacOSXCanvasPeerInfo_nInitHandle
 (JNIEnv *env, jclass c, jobject a, jobject b, jobject d, jboolean e, jboolean f, jint g, jint h) {
-    void *p = calloc(1, 16); return (*env)->NewDirectByteBuffer(env, p, 16);
+    return new_ptr_buffer(env, calloc(1, 16));
 }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXCanvasPeerInfo_nSetLayerBounds(JNIEnv *env, jclass c, jobject b, jint x, jint y, jint w, jint h) { }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXCanvasPeerInfo_nSetLayerPosition(JNIEnv *env, jclass c, jobject b, jint x, jint y) { }
@@ -259,7 +277,7 @@ JNIEXPORT void JNICALL Java_org_lwjgl_BufferUtils_zeroBuffer0(JNIEnv *env, jclas
 
 /* AWT surface lock: only used by Pbuffer/Drawable sharing; single surface here. */
 JNIEXPORT jobject JNICALL Java_org_lwjgl_opengl_AWTSurfaceLock_createHandle(JNIEnv *env, jclass c) {
-    void *p = calloc(1, 8); return (*env)->NewDirectByteBuffer(env, p, 8);
+    return new_ptr_buffer(env, calloc(1, 8));
 }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_AWTSurfaceLock_nUnlock(JNIEnv *env, jclass c, jobject b) { }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_AWTSurfaceLock_nLockRead(JNIEnv *env, jclass c, jobject b) { }
