@@ -174,11 +174,27 @@ JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GLContext_resetNativeStubs(JNIEnv *
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GLContext_nLoadOpenGLLibrary(JNIEnv *env, jclass c) { }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GLContext_nUnloadOpenGLLibrary(JNIEnv *env, jclass c) { }
 JNIEXPORT jlong JNICALL Java_org_lwjgl_opengl_GLContext_ngetFunctionAddress(JNIEnv *env, jclass c, jlong namePtr) {
-    /* LWJGL2 passes a NUL-terminated char* function name in memory */
-    void *fn = namePtr ? dlsym(RTLD_DEFAULT, (const char *)(void *)(long)namePtr) : 0;
-    if (!fn) { void *g = dlopen("/System/Library/Frameworks/OpenGLES.framework/OpenGLES", RTLD_LAZY);
-        if (g) fn = dlsym(g, (const char *)(void *)(long)namePtr); }
-    return (jlong)(long)fn;
+    /* LWJGL2 passes a NUL-terminated function name in native memory.
+     * ContextCapabilities.GL11_initNativeFunctionAddresses() returns false if any
+     * core address is 0 -> "GL11 not supported", so this lookup must actually work.
+     * iOS 6 dyld1 does not reliably honour RTLD_DEFAULT, and some exports carry a
+     * leading underscore, so: cached dlopen handle, then both spellings. */
+    static void *h = NULL;
+    const char *name = namePtr ? (const char *)(void *)(long)namePtr : NULL;
+    void *fn = NULL;
+    char underscored[128];
+    if (!name) return 0;
+    if (!h) {
+        h = dlopen("/System/Library/Frameworks/OpenGLES.framework/OpenGLES", RTLD_LAZY);
+        if (!h) h = RTLD_DEFAULT;
+    }
+    fn = dlsym(h, name);
+    if (!fn) {
+        snprintf(underscored, sizeof(underscored), "_%s", name);
+        fn = dlsym(h, underscored);
+    }
+    if (!fn && h != RTLD_DEFAULT) fn = dlsym(RTLD_DEFAULT, name);
+    return (jlong)(intptr_t)fn;
 }
 
 /* ---- peer infos (no-ops; everything is the single UIView surface) ---- */
