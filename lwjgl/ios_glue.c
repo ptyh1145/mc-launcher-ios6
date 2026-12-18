@@ -173,10 +173,19 @@ JNIEXPORT jlong JNICALL Java_org_lwjgl_opengl_MacOSXContextImplementation_getCGL
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GLContext_resetNativeStubs(JNIEnv *env, jclass c, jobject cls) { }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GLContext_nLoadOpenGLLibrary(JNIEnv *env, jclass c) { }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GLContext_nUnloadOpenGLLibrary(JNIEnv *env, jclass c) { }
+/* GLES1 lacks many desktop GL11 entry points (glAccum, glEvalCoord, glIndex,
+ * glMap1/2, glPassThrough, glRect, glRenderMode, glSelectBuffer, glClipPlane,
+ * glLineStipple, glPushClientAttrib, ...). ContextCapabilities
+ * .GL11_initNativeFunctionAddresses() ANDs the non-zero test over ALL of them -
+ * the very first one, glAccum, is missing on GLES1, so the whole check failed
+ * with "GL11 not supported". Hand back a harmless no-op address instead: under
+ * AAPCS the caller passes the first 4 args in registers and cleans the stack, so
+ * calling a zero-arg function is safe, and these paths are never used by
+ * RubyDung / MC <=1.6. Real entry points still resolve to the GPU driver. */
+static void mcl_gl_noop(void) { }
+
 JNIEXPORT jlong JNICALL Java_org_lwjgl_opengl_GLContext_ngetFunctionAddress(JNIEnv *env, jclass c, jlong namePtr) {
     /* LWJGL2 passes a NUL-terminated function name in native memory.
-     * ContextCapabilities.GL11_initNativeFunctionAddresses() returns false if any
-     * core address is 0 -> "GL11 not supported", so this lookup must actually work.
      * iOS 6 dyld1 does not reliably honour RTLD_DEFAULT, and some exports carry a
      * leading underscore, so: cached dlopen handle, then both spellings. */
     static void *h = NULL;
@@ -193,7 +202,8 @@ JNIEXPORT jlong JNICALL Java_org_lwjgl_opengl_GLContext_ngetFunctionAddress(JNIE
         snprintf(underscored, sizeof(underscored), "_%s", name);
         fn = dlsym(h, underscored);
     }
-    if (!fn && h != RTLD_DEFAULT) fn = dlsym(RTLD_DEFAULT, name);
+    if (!fn) fn = dlsym(RTLD_DEFAULT, name);
+    if (!fn) fn = (void *)mcl_gl_noop;
     return (jlong)(intptr_t)fn;
 }
 
