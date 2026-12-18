@@ -282,3 +282,41 @@ JNIEXPORT jobject JNICALL Java_org_lwjgl_opengl_AWTSurfaceLock_createHandle(JNIE
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_AWTSurfaceLock_nUnlock(JNIEnv *env, jclass c, jobject b) { }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_AWTSurfaceLock_nLockRead(JNIEnv *env, jclass c, jobject b) { }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_AWTSurfaceLock_nLockWrite(JNIEnv *env, jclass c, jobject b) { }
+
+/* ================= GL_VERSION interception =================
+ * LWJGL2 parses the leading number of glGetString(GL_VERSION). On GLES1 that
+ * string is "OpenGL ES 1.1 CM ...", which parses as major version 0 and makes
+ * ContextCapabilities.initAllStubs throw "GL11 not supported". Report a
+ * desktop-equivalent level instead: the GLES1 fixed-function pipeline covers
+ * what GL 1.5 advertised (multitexture, cube maps, vertex/texture arrays,
+ * fog, blending), which is exactly what RubyDung and MC <=1.6 use. */
+#define MCL_GL_VENDOR     0x1F00
+#define MCL_GL_RENDERER   0x1F01
+#define MCL_GL_VERSION    0x1F02
+#define MCL_GL_EXTENSIONS 0x1F03
+
+typedef const char *(*mcl_getstring_t)(unsigned int);
+static mcl_getstring_t mcl_real_glGetString(void) {
+    static mcl_getstring_t p = NULL;
+    if (!p) {
+        void *h = dlopen("/System/Library/Frameworks/OpenGLES.framework/OpenGLES", RTLD_LAZY);
+        if (h) p = (mcl_getstring_t)dlsym(h, "glGetString");
+    }
+    return p;
+}
+
+JNIEXPORT jobject JNICALL Java_org_lwjgl_opengl_GL11_nglGetString
+(JNIEnv *env, jclass c, jint name, jlong ptr) {
+    const char *s = NULL;
+    switch ((unsigned)name) {
+        case MCL_GL_VERSION:  s = "1.5.0 iOS6-GLES1 (mclauncher)"; break;
+        case MCL_GL_RENDERER: s = "PowerVR SGX535 GLES1"; break;
+        case MCL_GL_VENDOR:   s = "Apple Inc."; break;
+        default: {
+            mcl_getstring_t f = mcl_real_glGetString();
+            if (f) s = f((unsigned)name);
+            break;
+        }
+    }
+    return s ? (*env)->NewStringUTF(env, s) : NULL;
+}

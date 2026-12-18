@@ -21,6 +21,8 @@ public class GenGl11 {
             String[] p = line.split("\\|");
             boolean want = false; for (String cx : CLS) if (p[0].equals(cx)) { want = true; break; }
             if (!want || !p[1].startsWith("ngl")) continue;
+            /* nglGetString is hand-written in ios_glue.c (version-string interception) */
+            if (p[1].equals("nglGetString")) continue;
             emit(out, p[0], p[1], p[2]);
             n++;
         }

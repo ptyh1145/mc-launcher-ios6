@@ -469,14 +469,6 @@ JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL11_nglGetTexImage
   ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned long long)a4);
 }
 
-JNIEXPORT jobject JNICALL Java_org_lwjgl_opengl_GL11_nglGetString
-(JNIEnv *env, jclass c, jint a0) {
-  void *fn = sym("glGetString");
-  if (!fn) { return 0; }
-  const char *r = ((const char*(*)(unsigned int))fn)((unsigned int)a0);
-  return r ? (*env)->NewStringUTF(env, r) : NULL;
-}
-
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL11_nglMaterialfv
 (JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
   void *fn = sym("glMaterialfv");
