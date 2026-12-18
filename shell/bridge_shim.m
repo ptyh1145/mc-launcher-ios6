@@ -3,6 +3,7 @@
 #import <UIKit/UIKit.h>
 #import <sys/sysctl.h>
 #include <time.h>
+#include <sys/time.h>
 #import "game_view_ios.h"
 
 int mcl_gl_makeCurrent(void) { [[GameView current] bindGL]; return 0; }
@@ -14,8 +15,8 @@ void mcl_gl_getSize(int *w, int *h) {
 }
 void mcl_gl_getOrigin(int *x, int *y) { if (x) *x = 0; if (y) *y = 0; }
 long long mcl_time_ns(void) {
-    struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
-    return (long long)ts.tv_sec * 1000000000LL + ts.tv_nsec;
+    struct timeval tv; gettimeofday(&tv, NULL);
+    return (long long)tv.tv_sec * 1000000000LL + (long long)tv.tv_usec * 1000LL;
 }
 int mcl_memsize_mb(void) {
     unsigned long long mem = 0; size_t len = sizeof(mem);
