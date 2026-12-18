@@ -185,7 +185,7 @@ int launchJVM(int argc, char *argv[]) {
         char libs[640]; path_join(libs, sizeof(libs), g_mc, "libraries");
         build_classpath(classpath + strlen(classpath), sizeof(classpath) - strlen(classpath), libs);
     }
-    debug("classpath: %s\n", classpath);
+    debug("classpath: %d bytes (%.96s...)", (int)strlen(classpath), classpath);
 
     char profile[256]; load_profile(profile, sizeof(profile));
     int xmx = heap_mb_configured();
@@ -195,8 +195,15 @@ int launchJVM(int argc, char *argv[]) {
 
     /* Offline MC 1.6.x crashes at world entry when the skin cache for the
      * profile name is missing: it reads <mc>/assets/skins/<name>.png and
-     * dies on the null stream. Pre-seed it from the pack's default skin. */
+     * dies on the null stream. Pre-seed it from the pack's default skin.
+     * Skipped for generic/test launches (legacy versions never touch skins,
+     * and the directory walk is pure overhead there). */
     {
+        char lchk[640]; path_join(lchk, sizeof(lchk), g_pack, "launch.class");
+        char tchk[640]; path_join(tchk, sizeof(tchk), g_pack, "test/.mcl6test");
+        struct stat cs, ts2;
+        int is_mc = (stat(lchk, &cs) != 0) && (stat(tchk, &ts2) != 0);
+        if (is_mc) {
         char skinDir[640]; path_join(skinDir, sizeof(skinDir), g_mc, "assets/skins");
         mkdir(skinDir, 0755);
         char skinPath[768]; path_join(skinPath, sizeof(skinPath), skinDir, profile);
@@ -209,6 +216,7 @@ int launchJVM(int argc, char *argv[]) {
             if (in) fclose(in);
             if (out) fclose(out);
             debug("seeded skin for %s\n", profile);
+        }
         }
     }
 
@@ -233,6 +241,7 @@ int launchJVM(int argc, char *argv[]) {
     margv[margc++] = (char*)"java";
     margv[margc++] = xmxopt;
     margv[margc++] = (char*)"-XX:+UseSerialGC";
+    margv[margc++] = (char*)"-Xss512k";
     margv[margc++] = (char*)"-Xverify:none";
     margv[margc++] = (char*)"-Dfml.ignoreInvalidMinecraftCertificates=true";
     margv[margc++] = (char*)"-Dfml.ignorePatchDiscrepancies=true";

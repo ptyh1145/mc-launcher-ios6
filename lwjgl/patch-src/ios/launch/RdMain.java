@@ -35,10 +35,6 @@ public final class RdMain {
                 Display.update();
                 Display.sync(60);
                 frames++;
-                if (frames % 120 == 0) {
-                    System.out.println("[RdMain] alive frames=" + frames + " ticks=" + ticks);
-                    System.out.flush();
-                }
             }
         } catch (Throwable t) {
             System.out.println("[RdMain] loop THREW at frame " + frames + ":");
