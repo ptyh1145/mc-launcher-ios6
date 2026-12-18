@@ -177,8 +177,10 @@ int launchJVM(int argc, char *argv[]) {
 
     char classpath[32768]; classpath[0] = '\0';
     {
+        char pjar[640]; path_join(pjar, sizeof(pjar), g_mc, "patch");
+        build_classpath(classpath, sizeof(classpath), pjar);   /* patches win */
         char vjar[640]; path_join(vjar, sizeof(vjar), g_mc, "versions");
-        build_classpath(classpath, sizeof(classpath), vjar);
+        build_classpath(classpath + strlen(classpath), sizeof(classpath) - strlen(classpath), vjar);
         char libs[640]; path_join(libs, sizeof(libs), g_mc, "libraries");
         build_classpath(classpath + strlen(classpath), sizeof(classpath) - strlen(classpath), libs);
     }
