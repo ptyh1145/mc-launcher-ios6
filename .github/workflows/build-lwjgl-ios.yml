@@ -1,0 +1,73 @@
+name: build-lwjgl-ios
+
+# Builds armv7/iOS6 liblwjgl (LWJGL 2.9.4 natives for the launcher).
+# Generated GL11 stubs (GLES1 via dlsym) + hand glue for MacOSXDisplay/
+# MacOSXContextImplementation/input/sys. Outputs liblwjgl.jnilib.
+# Results -> lwjgl-out/ on the results branch.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "lwjgl/**"
+      - ".github/workflows/build-lwjgl-ios.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Provide iOS 6.1 SDK
+        run: |
+          mkdir -p /tmp/sdk && unzip -q sdk/iPhoneOS6.1.sdk.zip -d /tmp/sdk
+          SDK=$(echo /tmp/sdk/iPhoneOS*.sdk)
+          find "$SDK/usr/lib" -name '*.tbd' -print0 | xargs -0 -I{} sed -i '' -E 's/^platform:[[:space:]]*\(null\)/platform:              ios/' {} || true
+          find "$SDK/System/Library/Frameworks" -name '*.tbd' -print0 2>/dev/null | xargs -0 -I{} sed -i '' -E 's/^platform:[[:space:]]*\(null\)/platform:              ios/' {} || true
+          echo "IOS_SDK=$SDK" >> $GITHUB_ENV
+
+      - name: Compile liblwjgl (armv7s tag -> retag armv7, iOS 6 min)
+        run: |
+          set -x
+          mkdir -p /tmp/lwout
+          clang -c -arch armv7s -isysroot "$IOS_SDK" -miphoneos-version-min=6.0 \
+            -march=armv7-a -mcpu=cortex-a8 -mfpu=vfp3-d16 -fPIC -O2 -Wall \
+            -I lwjgl/include \
+            lwjgl/gl11_ios.c -o /tmp/lwout/gl11_ios.o 2>&1 | tee /tmp/lwjgl-build.log || true
+          clang -c -arch armv7s -isysroot "$IOS_SDK" -miphoneos-version-min=6.0 \
+            -march=armv7-a -mcpu=cortex-a8 -mfpu=vfp3-d16 -fPIC -O2 -Wall \
+            -I lwjgl/include \
+            lwjgl/ios_glue.c -o /tmp/lwout/ios_glue.o 2>&1 | tee -a /tmp/lwjgl-build.log || true
+          test -f /tmp/lwout/gl11_ios.o && test -f /tmp/lwout/ios_glue.o || { echo LINK_SKIP_COMPILE_FAIL; exit 0; }
+          clang -dynamiclib -arch armv7s -isysroot "$IOS_SDK" -miphoneos-version-min=6.0 \
+            -install_name @rpath/liblwjgl.jnilib \
+            /tmp/lwout/gl11_ios.o /tmp/lwout/ios_glue.o \
+            -framework OpenGLES -framework Foundation -Wl,-undefined,dynamic_lookup \
+            -o /tmp/lwout/liblwjgl.jnilib 2>&1 | tee -a /tmp/lwjgl-build.log || true
+          if [ -f /tmp/lwout/liblwjgl.jnilib ]; then
+            cp /tmp/lwout/liblwjgl.jnilib lwjgl/liblwjgl.jnilib
+            # retag cpusubtype armv7s(11) -> armv7(9) at MH_MAGIC cpu header offset 12 (filetype offset12? subtype=8)
+            printf '\x09\x00\x00\x00' | dd of=lwjgl/liblwjgl.jnilib bs=1 seek=8 conv=notrunc 2>/dev/null
+            chmod +x tools/ldid.macosx-x64
+            tools/ldid.macosx-x64 -S -sentitlements/launcher.entitlements lwjgl/liblwjgl.jnilib 2>/dev/null || tools/ldid.macosx-x64 -S lwjgl/liblwjgl.jnilib
+            file lwjgl/liblwjgl.jnilib
+          fi
+
+      - name: Publish results
+        if: always()
+        run: |
+          set -u
+          mkdir -p lwjgl-out
+          { echo "status=$([ -f lwjgl/liblwjgl.jnilib ] && echo success || echo failure)"
+            echo "commit=$GITHUB_SHA"; echo "run=$GITHUB_RUN_ID"; echo "time=$(date -u +%FT%TZ)"
+            file lwjgl/liblwjgl.jnilib 2>/dev/null || echo "(no lib)"; } > lwjgl-out/status.txt
+          cp /tmp/lwjgl-build.log lwjgl-out/build.log 2>/dev/null || echo "(no log)" > lwjgl-out/build.log
+          cp lwjgl/liblwjgl.jnilib lwjgl-out/ 2>/dev/null || true
+          gzip -c lwjgl/liblwjgl.jnilib > lwjgl-out/liblwjgl.jnilib.gz 2>/dev/null || true
+          git config user.name "mclauncher-ci"; git config user.email "ci@localhost.local"
+          git add -f lwjgl-out; git commit -m "ci: lwjgl $GITHUB_SHA [skip ci]" || echo "no changes"
+          git push -f origin HEAD:results 2>&1 | tail -1
