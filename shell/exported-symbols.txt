@@ -4,3 +4,10 @@ _mcl_ev_pos
 _mcl_ev_key_down
 _mcl_post_key
 _mcl_post_mouse
+_mcl_gl_makeCurrent
+_mcl_gl_swapBuffers
+_mcl_gl_getSize
+_mcl_gl_getOrigin
+_mcl_time_ns
+_mcl_memsize_mb
+_mcl_install_game_view
