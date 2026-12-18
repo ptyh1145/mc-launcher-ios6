@@ -87,6 +87,20 @@ static int heap_mb_for_device(void) {
     return 256;                  /* headroom devices */
 }
 
+/* heap from pack.json "heapMb":N if present, else 0 */
+static int pack_heap_mb(const char *pack_root) {
+    char p[640]; path_join(p, sizeof(p), pack_root, "pack.json");
+    FILE *f = fopen(p, "rb");
+    if (!f) return 0;
+    char buf[2048]; size_t n = fread(buf, 1, sizeof(buf)-1, f); buf[n] = '\0'; fclose(f);
+    char *h = strstr(buf, "\"heapMb\"");
+    if (!h) return 0;
+    h = strchr(h, ':'); if (!h) return 0; h++;
+    while (*h == ' ' || *h == '\t') h++;
+    int v = atoi(h);
+    return (v >= 16 && v <= 512) ? v : 0;
+}
+
 static int heap_mb_configured(void) {
     const char *env = getenv("MCL6_MEM_MB");
     if (env && atoi(env) >= 32) return atoi(env);
@@ -172,6 +186,8 @@ int launchJVM(int argc, char *argv[]) {
 
     char profile[256]; load_profile(profile, sizeof(profile));
     int xmx = heap_mb_configured();
+    int pack_heap = pack_heap_mb(g_pack);
+    if (pack_heap > 0 && pack_heap < xmx) xmx = pack_heap; /* pack may demand less (GL view lives in our process) */
     debug("profile=%s heap=%dm\n", profile, xmx);
 
     /* Offline MC 1.6.x crashes at world entry when the skin cache for the
@@ -202,9 +218,7 @@ int launchJVM(int argc, char *argv[]) {
 
     margv[margc++] = (char*)"java";
     margv[margc++] = xmxopt;
-    margv[margc++] = (char*)"-Xms32m";
     margv[margc++] = (char*)"-XX:+UseSerialGC";
-    margv[margc++] = (char*)"-XX:TieredStopAtLevel=1";
     margv[margc++] = (char*)"-Xverify:none";
     margv[margc++] = (char*)"-Dfml.ignoreInvalidMinecraftCertificates=true";
     margv[margc++] = (char*)"-Dfml.ignorePatchDiscrepancies=true";

@@ -120,9 +120,12 @@ UIView *mcl_make_game_view(void) {
     GameView *v = [[GameView alloc] initWithFrame:fr];
     if (win) {
         UIView *host = [[win rootViewController] view];
+        /* hide the home UI so the game surface is visible */
+        for (UIView *sub in host.subviews) { if (sub != v) sub.hidden = YES; }
+        host.backgroundColor = [UIColor blackColor];
         [host addSubview:v];
         v.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-        [host sendSubviewToBack:v];
+        [host bringSubviewToFront:v];
     }
     return v;
 }
