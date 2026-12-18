@@ -1,7 +1,9 @@
 /* game_view_ios.m - EAGL GLES1 view for the lwjgl2 path.
  * SGX535 (A4/A5) runs GLES1 -> LWJGL GL11 maps almost 1:1. */
 #import <UIKit/UIKit.h>
+#import <QuartzCore/QuartzCore.h>
 #import <OpenGLES/EAGL.h>
+#import <OpenGLES/EAGLDrawable.h>
 #import <OpenGLES/ES1/gl.h>
 #import <OpenGLES/ES1/glext.h>
 
