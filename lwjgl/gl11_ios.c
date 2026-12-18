@@ -3126,7 +3126,7 @@ JNIEXPORT jobject JNICALL Java_org_lwjgl_opengl_GL30_nglMapBufferRange
 (JNIEnv *env, jclass c, jint a0, jlong a1, jlong a2, jint a3, jobject a4) {
   void *fn = sym("glMapBufferRange");
   if (!fn) { return 0; }
-  return ((void*(*)(unsigned int,unsigned long long,unsigned long long,unsigned int,void*))fn)((unsigned int)a0, (unsigned long long)a1, (unsigned long long)a2, (unsigned int)a3, (*env->GetDirectBufferAddress(env, a4)));
+  return ((void*(*)(unsigned int,unsigned long long,unsigned long long,unsigned int,void*))fn)((unsigned int)a0, (unsigned long long)a1, (unsigned long long)a2, (unsigned int)a3, (*env)->GetDirectBufferAddress(env, a4));
 }
 
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglVertexAttribI4ui

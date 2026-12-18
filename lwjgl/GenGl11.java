@@ -77,7 +77,7 @@ public class GenGl11 {
             if (t.equals("Ljava/nio/FloatBuffer;") || t.equals("Ljava/nio/IntBuffer;")
                     || t.equals("Ljava/nio/ByteBuffer;") || t.equals("Ljava/nio/DoubleBuffer;")
                     || t.equals("Ljava/nio/ShortBuffer;")) {
-                call.append("(*env->GetDirectBufferAddress(env, a").append(ai).append("))");
+                call.append("(*env)->GetDirectBufferAddress(env, a").append(ai).append(")");
             } else if (t.equals("I")) call.append("(unsigned int)a").append(ai);
             else if (t.equals("J")) call.append(hasCount && isBufIdx(splitTypes(params), argi) ? "(int)a" + ai : "(unsigned long long)a" + ai);
             else if (t.equals("F")) call.append("(float)a").append(ai);

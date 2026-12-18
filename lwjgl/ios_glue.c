@@ -121,9 +121,9 @@ JNIEXPORT jlong JNICALL Java_org_lwjgl_opengl_MacOSXContextImplementation_getCGL
 (JNIEnv *env, jclass c, jobject p) { return 0; }
 
 /* ---- GLContext ---- */
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GLContext_resetNativeStubs(JNIEnv *env, jclass c, jobject cls) { }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GLContext_nLoadOpenGLLibrary(JNIEnv *env, jclass c) { }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GLContext_nUnloadOpenGLLibrary(JNIEnv *env, jclass c) { }
-JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GLContext_resetNativeStubs(JNIEnv *env, jclass c, jobject cls) { }
 JNIEXPORT jlong JNICALL Java_org_lwjgl_opengl_GLContext_ngetFunctionAddress(JNIEnv *env, jclass c, jlong namePtr) {
     /* LWJGL2 passes a NUL-terminated char* function name in memory */
     void *fn = namePtr ? dlsym(RTLD_DEFAULT, (const char *)(void *)(long)namePtr) : 0;
@@ -222,7 +222,6 @@ JNIEXPORT void JNICALL Java_org_lwjgl_BufferUtils_zeroBuffer0(JNIEnv *env, jclas
 
 /* GLContext stub reset: our GL entry points ignore the passed function address,
  * so clearing them is a no-op. */
-JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GLContext_resetNativeStubs(JNIEnv *env, jclass c, jobject cls) { }
 
 /* AWT surface lock: only used by Pbuffer/Drawable sharing; single surface here. */
 JNIEXPORT jobject JNICALL Java_org_lwjgl_opengl_AWTSurfaceLock_createHandle(JNIEnv *env, jclass c) {
