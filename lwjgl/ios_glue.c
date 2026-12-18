@@ -31,17 +31,22 @@ static int g_focused = 1, g_created = 0;
 /* ---- window peer: ByteBuffer holds our state pointer ---- */
 typedef struct { int x, y, w, h; char title[256]; int resizable; } win_state;
 
+/* descriptor: (IIIIZZZZZZLjava/nio/ByteBuffer;Ljava/nio/ByteBuffer;)
+ *            -> 4 ints, 6 booleans, 2 buffers. Getting this arity wrong makes
+ *            dyld hand us garbage in the object registers (SIGSEGV on device). */
 JNIEXPORT jobject JNICALL Java_org_lwjgl_opengl_MacOSXDisplay_nCreateWindow
-(JNIEnv *env, jclass c, jint x, jint y, jint w, jint h, jint mode,
- jboolean decorated, jboolean resizable, jboolean undecorated, jboolean fullScreen,
+(JNIEnv *env, jclass c, jint x, jint y, jint w, jint h,
+ jboolean decorated, jboolean resizable, jboolean undecorated,
+ jboolean fullscreen, jboolean vsync, jboolean grab,
  jobject peerInfoRef, jobject drawable)
 {
     win_state *s = (win_state *)calloc(1, sizeof(*s));
+    (void)x; (void)y; (void)w; (void)h;
+    (void)decorated; (void)undecorated; (void)fullscreen; (void)vsync; (void)grab;
     mcl_gl_getSize(&s->w, &s->h);
     mcl_gl_getOrigin(&s->x, &s->y);
     s->resizable = resizable;
     g_created = 1;
-    /* ByteBuffer direct of size 8 holding the pointer */
     return (*env)->NewDirectByteBuffer(env, s, 8);
 }
 
@@ -179,7 +184,10 @@ JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXPbufferPeerInfo_nDestroy(JNIE
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXNativeKeyboard_nRegisterKeyListener(JNIEnv *env, jclass c, jobject b) { }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXNativeKeyboard_nUnregisterKeyListener(JNIEnv *env, jclass c, jobject b) { }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXNativeMouse_nGrabMouse(JNIEnv *env, jclass c, jboolean g) { }
-JNIEXPORT jlong JNICALL Java_org_lwjgl_opengl_MacOSXNativeMouse_nCreateCursor(JNIEnv *env, jclass c, jobject buf, jint h, jint w, jint px, jint py, jint hotX, jobject img, jint hotY, jobject img2, jint flags) { return 1; }
+/* descriptor: (IIIIILjava/nio/IntBuffer;ILjava/nio/IntBuffer;I)J */
+JNIEXPORT jlong JNICALL Java_org_lwjgl_opengl_MacOSXNativeMouse_nCreateCursor
+(JNIEnv *env, jclass c, jint a, jint b, jint d, jint e, jint f,
+ jobject img1, jint g, jobject img2, jint h) { return 1; }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXNativeMouse_nDestroyCursor(JNIEnv *env, jclass c, jlong h) { }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXNativeMouse_nSetCursor(JNIEnv *env, jclass c, jlong h) { }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXNativeMouse_nSetCursorPosition(JNIEnv *env, jclass c, jobject b, jint x, jint y) { }
