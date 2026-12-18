@@ -202,3 +202,32 @@ JNIEXPORT void JNICALL Java_org_lwjgl_input_Mouse_nSetCursorPosition(JNIEnv *env
 /* ---- sys ---- */
 JNIEXPORT jlong JNICALL Java_org_lwjgl_System_SysUtil_nGetCurrentTime(JNIEnv *env, jclass c) { return (jlong)mcl_time_ns(); }
 JNIEXPORT jlong JNICALL Java_org_lwjgl_System_SysUtil_nGetMemorySize(JNIEnv *env, jclass c) { return (jlong)mcl_memsize_mb() * 1024 * 1024; }
+
+/* ================= generic LWJGL2 core natives (init path) =================
+ * Discovered on-device: UnsatisfiedLinkError org.lwjgl.DefaultSysImplementation
+ * .getPointerSize()I - Sys.<clinit> needs these before Display ever runs. */
+JNIEXPORT jint JNICALL Java_org_lwjgl_DefaultSysImplementation_getPointerSize(JNIEnv *env, jclass c) { return 4; }
+JNIEXPORT jint JNICALL Java_org_lwjgl_DefaultSysImplementation_getJNIVersion(JNIEnv *env, jclass c) { return (jint)(*env)->GetVersion(env); }
+JNIEXPORT void JNICALL Java_org_lwjgl_DefaultSysImplementation_setDebug(JNIEnv *env, jclass c, jboolean d) { }
+JNIEXPORT void JNICALL Java_org_lwjgl_DefaultSysImplementation_alert(JNIEnv *env, jclass c, jstring t, jstring m) { }
+
+/* BufferUtils: address of a direct buffer + zero range */
+JNIEXPORT jlong JNICALL Java_org_lwjgl_BufferUtils_getBufferAddress(JNIEnv *env, jclass c, jobject buf) {
+    return (jlong)(intptr_t)(*env)->GetDirectBufferAddress(env, buf);
+}
+JNIEXPORT void JNICALL Java_org_lwjgl_BufferUtils_zeroBuffer0(JNIEnv *env, jclass c, jobject buf, jlong offset, jlong length) {
+    char *base = (char *)(*env)->GetDirectBufferAddress(env, buf);
+    if (base) memset(base + (size_t)offset, 0, (size_t)length);
+}
+
+/* GLContext stub reset: our GL entry points ignore the passed function address,
+ * so clearing them is a no-op. */
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GLContext_resetNativeStubs(JNIEnv *env, jclass c, jobject cls) { }
+
+/* AWT surface lock: only used by Pbuffer/Drawable sharing; single surface here. */
+JNIEXPORT jobject JNICALL Java_org_lwjgl_opengl_AWTSurfaceLock_createHandle(JNIEnv *env, jclass c) {
+    void *p = calloc(1, 8); return (*env)->NewDirectByteBuffer(env, p, 8);
+}
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_AWTSurfaceLock_nUnlock(JNIEnv *env, jclass c, jobject b) { }
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_AWTSurfaceLock_nLockRead(JNIEnv *env, jclass c, jobject b) { }
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_AWTSurfaceLock_nLockWrite(JNIEnv *env, jclass c, jobject b) { }

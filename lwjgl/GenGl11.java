@@ -4,7 +4,9 @@ import java.util.*;
 /** Reads natives.txt (class|method|descriptor) and emits gl11_ios.c:
  *  JNI stubs mapping org.lwjgl.opengl.GL11.nglXxx -> GLES1 glXxx via dlsym. */
 public class GenGl11 {
-    static final String CLS = "org.lwjgl.opengl.GL11";
+    static final String[] CLS = {"org.lwjgl.opengl.GL11","org.lwjgl.opengl.GL12","org.lwjgl.opengl.GL13",
+                                 "org.lwjgl.opengl.GL14","org.lwjgl.opengl.GL20","org.lwjgl.opengl.GL21",
+                                 "org.lwjgl.opengl.GL30"};
 
     public static void main(String[] a) throws Exception {
         BufferedReader in = new BufferedReader(new FileReader(a[0]));
@@ -17,8 +19,9 @@ public class GenGl11 {
         int n = 0;
         while ((line = in.readLine()) != null) {
             String[] p = line.split("\\|");
-            if (!p[0].equals(CLS) || !p[1].startsWith("ngl")) continue;
-            emit(out, p[1], p[2]);
+            boolean want = false; for (String cx : CLS) if (p[0].equals(cx)) { want = true; break; }
+            if (!want || !p[1].startsWith("ngl")) continue;
+            emit(out, p[0], p[1], p[2]);
             n++;
         }
         out.close();
@@ -34,7 +37,7 @@ public class GenGl11 {
     }
 
     /** LWJGL2 native signatures: real GL params + optional count(J) + optional buffer + trailing long ptr. */
-    static void emit(PrintWriter o, String name, String desc) {
+    static void emit(PrintWriter o, String cls, String name, String desc) {
         String glName = name.substring(1); // drop leading n
         boolean isGet = glName.startsWith("glGet") || glName.equals("glGetString")
                 || glName.equals("glCheckFramebufferStatusEXT") || glName.startsWith("glIs");
@@ -60,7 +63,7 @@ public class GenGl11 {
             else if (t.startsWith("L")) jArgs.append(", jobject a").append(idx++);
         }
         o.println();
-        o.println("JNIEXPORT " + jRet + " JNICALL Java_org_lwjgl_opengl_GL11_" + name);
+        o.println("JNIEXPORT " + jRet + " JNICALL Java_" + cls.replace('.', '_') + "_" + name);
         o.println("(JNIEnv *env, jclass c" + jArgs + ") {");
         o.println("  void *fn = sym(\"" + glName + "\");");
         o.println("  if (!fn) { return" + (ret.equals("V") ? "" : " " + zero(ret)) + "; }");

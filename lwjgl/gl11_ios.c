@@ -1770,3 +1770,1571 @@ JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL11_nglTexSubImage1DBO
   if (!fn) { return; }
   ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4, (unsigned int)a5, (unsigned long long)a6);
 }
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL12_nglTexImage3DBO
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4, jint a5, jint a6, jint a7, jint a8, jlong a9) {
+  void *fn = sym("glTexImage3DBO");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4, (unsigned int)a5, (unsigned int)a6, (unsigned int)a7, (unsigned int)a8, (unsigned long long)a9);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL12_nglTexImage3D
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4, jint a5, jint a6, jint a7, jint a8, jlong a9) {
+  void *fn = sym("glTexImage3D");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4, (unsigned int)a5, (unsigned int)a6, (unsigned int)a7, (unsigned int)a8, (unsigned long long)a9);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL12_nglTexSubImage3D
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4, jint a5, jint a6, jint a7, jint a8, jint a9, jlong a10) {
+  void *fn = sym("glTexSubImage3D");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4, (unsigned int)a5, (unsigned int)a6, (unsigned int)a7, (unsigned int)a8, (unsigned int)a9, (unsigned long long)a10);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL12_nglTexSubImage3DBO
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4, jint a5, jint a6, jint a7, jint a8, jint a9, jlong a10) {
+  void *fn = sym("glTexSubImage3DBO");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4, (unsigned int)a5, (unsigned int)a6, (unsigned int)a7, (unsigned int)a8, (unsigned int)a9, (unsigned long long)a10);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL12_nglDrawRangeElementsBO
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4, jlong a5) {
+  void *fn = sym("glDrawRangeElementsBO");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4, (unsigned long long)a5);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL12_nglDrawRangeElements
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4, jlong a5) {
+  void *fn = sym("glDrawRangeElements");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4, (unsigned long long)a5);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL12_nglCopyTexSubImage3D
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4, jint a5, jint a6, jint a7, jint a8) {
+  void *fn = sym("glCopyTexSubImage3D");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4, (unsigned int)a5, (unsigned int)a6, (unsigned int)a7, (unsigned int)a8);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglActiveTexture
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glActiveTexture");
+  if (!fn) { return; }
+  ((void(*)(unsigned int))fn)((unsigned int)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglMultiTexCoord3f
+(JNIEnv *env, jclass c, jint a0, jfloat a1, jfloat a2, jfloat a3) {
+  void *fn = sym("glMultiTexCoord3f");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,float,float,float))fn)((unsigned int)a0, (float)a1, (float)a2, (float)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglClientActiveTexture
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glClientActiveTexture");
+  if (!fn) { return; }
+  ((void(*)(unsigned int))fn)((unsigned int)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglGetCompressedTexImageBO
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glGetCompressedTexImageBO");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglCompressedTexSubImage2D
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4, jint a5, jint a6, jint a7, jlong a8) {
+  void *fn = sym("glCompressedTexSubImage2D");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4, (unsigned int)a5, (unsigned int)a6, (unsigned int)a7, (unsigned long long)a8);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglGetCompressedTexImage
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glGetCompressedTexImage");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglLoadTransposeMatrixf
+(JNIEnv *env, jclass c, jlong a0) {
+  void *fn = sym("glLoadTransposeMatrixf");
+  if (!fn) { return; }
+  ((void(*)(unsigned long long))fn)((unsigned long long)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglSampleCoverage
+(JNIEnv *env, jclass c, jfloat a0, jboolean a1) {
+  void *fn = sym("glSampleCoverage");
+  if (!fn) { return; }
+  ((void(*)(float,unsigned char))fn)((float)a0, (unsigned char)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglMultiTexCoord2f
+(JNIEnv *env, jclass c, jint a0, jfloat a1, jfloat a2) {
+  void *fn = sym("glMultiTexCoord2f");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,float,float))fn)((unsigned int)a0, (float)a1, (float)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglCompressedTexImage2D
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4, jint a5, jint a6, jlong a7) {
+  void *fn = sym("glCompressedTexImage2D");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4, (unsigned int)a5, (unsigned int)a6, (unsigned long long)a7);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglCompressedTexSubImage3D
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4, jint a5, jint a6, jint a7, jint a8, jint a9, jlong a10) {
+  void *fn = sym("glCompressedTexSubImage3D");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4, (unsigned int)a5, (unsigned int)a6, (unsigned int)a7, (unsigned int)a8, (unsigned int)a9, (unsigned long long)a10);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglMultiTexCoord1f
+(JNIEnv *env, jclass c, jint a0, jfloat a1) {
+  void *fn = sym("glMultiTexCoord1f");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,float))fn)((unsigned int)a0, (float)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglCompressedTexImage2DBO
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4, jint a5, jint a6, jlong a7) {
+  void *fn = sym("glCompressedTexImage2DBO");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4, (unsigned int)a5, (unsigned int)a6, (unsigned long long)a7);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglMultiTexCoord4d
+(JNIEnv *env, jclass c, jint a0, jdouble a1, jdouble a2, jdouble a3, jdouble a4) {
+  void *fn = sym("glMultiTexCoord4d");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,double,double,double,double))fn)((unsigned int)a0, (double)a1, (double)a2, (double)a3, (double)a4);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglMultiTexCoord1d
+(JNIEnv *env, jclass c, jint a0, jdouble a1) {
+  void *fn = sym("glMultiTexCoord1d");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,double))fn)((unsigned int)a0, (double)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglCompressedTexSubImage2DBO
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4, jint a5, jint a6, jint a7, jlong a8) {
+  void *fn = sym("glCompressedTexSubImage2DBO");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4, (unsigned int)a5, (unsigned int)a6, (unsigned int)a7, (unsigned long long)a8);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglCompressedTexImage3D
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4, jint a5, jint a6, jint a7, jlong a8) {
+  void *fn = sym("glCompressedTexImage3D");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4, (unsigned int)a5, (unsigned int)a6, (unsigned int)a7, (unsigned long long)a8);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglCompressedTexImage1D
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4, jint a5, jlong a6) {
+  void *fn = sym("glCompressedTexImage1D");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4, (unsigned int)a5, (unsigned long long)a6);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglMultTransposeMatrixd
+(JNIEnv *env, jclass c, jlong a0) {
+  void *fn = sym("glMultTransposeMatrixd");
+  if (!fn) { return; }
+  ((void(*)(unsigned long long))fn)((unsigned long long)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglMultiTexCoord4f
+(JNIEnv *env, jclass c, jint a0, jfloat a1, jfloat a2, jfloat a3, jfloat a4) {
+  void *fn = sym("glMultiTexCoord4f");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,float,float,float,float))fn)((unsigned int)a0, (float)a1, (float)a2, (float)a3, (float)a4);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglCompressedTexSubImage1D
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4, jint a5, jlong a6) {
+  void *fn = sym("glCompressedTexSubImage1D");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4, (unsigned int)a5, (unsigned long long)a6);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglMultiTexCoord2d
+(JNIEnv *env, jclass c, jint a0, jdouble a1, jdouble a2) {
+  void *fn = sym("glMultiTexCoord2d");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,double,double))fn)((unsigned int)a0, (double)a1, (double)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglCompressedTexImage1DBO
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4, jint a5, jlong a6) {
+  void *fn = sym("glCompressedTexImage1DBO");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4, (unsigned int)a5, (unsigned long long)a6);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglCompressedTexImage3DBO
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4, jint a5, jint a6, jint a7, jlong a8) {
+  void *fn = sym("glCompressedTexImage3DBO");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4, (unsigned int)a5, (unsigned int)a6, (unsigned int)a7, (unsigned long long)a8);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglMultiTexCoord3d
+(JNIEnv *env, jclass c, jint a0, jdouble a1, jdouble a2, jdouble a3) {
+  void *fn = sym("glMultiTexCoord3d");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,double,double,double))fn)((unsigned int)a0, (double)a1, (double)a2, (double)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglLoadTransposeMatrixd
+(JNIEnv *env, jclass c, jlong a0) {
+  void *fn = sym("glLoadTransposeMatrixd");
+  if (!fn) { return; }
+  ((void(*)(unsigned long long))fn)((unsigned long long)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglMultTransposeMatrixf
+(JNIEnv *env, jclass c, jlong a0) {
+  void *fn = sym("glMultTransposeMatrixf");
+  if (!fn) { return; }
+  ((void(*)(unsigned long long))fn)((unsigned long long)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglCompressedTexSubImage1DBO
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4, jint a5, jlong a6) {
+  void *fn = sym("glCompressedTexSubImage1DBO");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4, (unsigned int)a5, (unsigned long long)a6);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL13_nglCompressedTexSubImage3DBO
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4, jint a5, jint a6, jint a7, jint a8, jint a9, jlong a10) {
+  void *fn = sym("glCompressedTexSubImage3DBO");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4, (unsigned int)a5, (unsigned int)a6, (unsigned int)a7, (unsigned int)a8, (unsigned int)a9, (unsigned long long)a10);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglWindowPos2i
+(JNIEnv *env, jclass c, jint a0, jint a1) {
+  void *fn = sym("glWindowPos2i");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglBlendColor
+(JNIEnv *env, jclass c, jfloat a0, jfloat a1, jfloat a2, jfloat a3) {
+  void *fn = sym("glBlendColor");
+  if (!fn) { return; }
+  ((void(*)(float,float,float,float))fn)((float)a0, (float)a1, (float)a2, (float)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglFogCoordd
+(JNIEnv *env, jclass c, jdouble a0) {
+  void *fn = sym("glFogCoordd");
+  if (!fn) { return; }
+  ((void(*)(double))fn)((double)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglWindowPos3f
+(JNIEnv *env, jclass c, jfloat a0, jfloat a1, jfloat a2) {
+  void *fn = sym("glWindowPos3f");
+  if (!fn) { return; }
+  ((void(*)(float,float,float))fn)((float)a0, (float)a1, (float)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglWindowPos3d
+(JNIEnv *env, jclass c, jdouble a0, jdouble a1, jdouble a2) {
+  void *fn = sym("glWindowPos3d");
+  if (!fn) { return; }
+  ((void(*)(double,double,double))fn)((double)a0, (double)a1, (double)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglWindowPos3i
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2) {
+  void *fn = sym("glWindowPos3i");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglBlendEquation
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glBlendEquation");
+  if (!fn) { return; }
+  ((void(*)(unsigned int))fn)((unsigned int)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglFogCoordf
+(JNIEnv *env, jclass c, jfloat a0) {
+  void *fn = sym("glFogCoordf");
+  if (!fn) { return; }
+  ((void(*)(float))fn)((float)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglWindowPos2f
+(JNIEnv *env, jclass c, jfloat a0, jfloat a1) {
+  void *fn = sym("glWindowPos2f");
+  if (!fn) { return; }
+  ((void(*)(float,float))fn)((float)a0, (float)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglWindowPos2d
+(JNIEnv *env, jclass c, jdouble a0, jdouble a1) {
+  void *fn = sym("glWindowPos2d");
+  if (!fn) { return; }
+  ((void(*)(double,double))fn)((double)a0, (double)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglSecondaryColor3f
+(JNIEnv *env, jclass c, jfloat a0, jfloat a1, jfloat a2) {
+  void *fn = sym("glSecondaryColor3f");
+  if (!fn) { return; }
+  ((void(*)(float,float,float))fn)((float)a0, (float)a1, (float)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglSecondaryColor3b
+(JNIEnv *env, jclass c, jbyte a0, jbyte a1, jbyte a2) {
+  void *fn = sym("glSecondaryColor3b");
+  if (!fn) { return; }
+  ((void(*)(unsigned char,unsigned char,unsigned char))fn)((unsigned char)a0, (unsigned char)a1, (unsigned char)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglSecondaryColorPointerBO
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jlong a3) {
+  void *fn = sym("glSecondaryColorPointerBO");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned long long)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglBlendFuncSeparate
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3) {
+  void *fn = sym("glBlendFuncSeparate");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglFogCoordPointer
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glFogCoordPointer");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglPointParameterf
+(JNIEnv *env, jclass c, jint a0, jfloat a1) {
+  void *fn = sym("glPointParameterf");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,float))fn)((unsigned int)a0, (float)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglSecondaryColor3d
+(JNIEnv *env, jclass c, jdouble a0, jdouble a1, jdouble a2) {
+  void *fn = sym("glSecondaryColor3d");
+  if (!fn) { return; }
+  ((void(*)(double,double,double))fn)((double)a0, (double)a1, (double)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglPointParameteri
+(JNIEnv *env, jclass c, jint a0, jint a1) {
+  void *fn = sym("glPointParameteri");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglPointParameterfv
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glPointParameterfv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglPointParameteriv
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glPointParameteriv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglMultiDrawArrays
+(JNIEnv *env, jclass c, jint a0, jlong a1, jlong a2, jint a3) {
+  void *fn = sym("glMultiDrawArrays");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned long long,unsigned long long,unsigned int))fn)((unsigned int)a0, (unsigned long long)a1, (unsigned long long)a2, (unsigned int)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglSecondaryColorPointer
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jlong a3) {
+  void *fn = sym("glSecondaryColorPointer");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned long long)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglSecondaryColor3ub
+(JNIEnv *env, jclass c, jbyte a0, jbyte a1, jbyte a2) {
+  void *fn = sym("glSecondaryColor3ub");
+  if (!fn) { return; }
+  ((void(*)(unsigned char,unsigned char,unsigned char))fn)((unsigned char)a0, (unsigned char)a1, (unsigned char)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL14_nglFogCoordPointerBO
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glFogCoordPointerBO");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglUniform4i
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4) {
+  void *fn = sym("glUniform4i");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglUniform1fv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glUniform1fv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglUniform2fv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glUniform2fv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglDeleteProgram
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glDeleteProgram");
+  if (!fn) { return; }
+  ((void(*)(unsigned int))fn)((unsigned int)a0);
+}
+
+JNIEXPORT jint JNICALL Java_org_lwjgl_opengl_GL20_nglCreateShader
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glCreateShader");
+  if (!fn) { return 0; }
+  return ((int(*)(unsigned int))fn)((unsigned int)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglShaderSource
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2, jint a3) {
+  void *fn = sym("glShaderSource");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2, (unsigned int)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglShaderSource3
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2, jlong a3) {
+  void *fn = sym("glShaderSource3");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2, (unsigned long long)a3);
+}
+
+JNIEXPORT jboolean JNICALL Java_org_lwjgl_opengl_GL20_nglIsShader
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glIsShader");
+  if (!fn) { return 0; }
+  return ((unsigned int(*)(unsigned int))fn)((unsigned int)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglCompileShader
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glCompileShader");
+  if (!fn) { return; }
+  ((void(*)(unsigned int))fn)((unsigned int)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglDeleteShader
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glDeleteShader");
+  if (!fn) { return; }
+  ((void(*)(unsigned int))fn)((unsigned int)a0);
+}
+
+JNIEXPORT jint JNICALL Java_org_lwjgl_opengl_GL20_nglCreateProgram
+(JNIEnv *env, jclass c) {
+  void *fn = sym("glCreateProgram");
+  if (!fn) { return 0; }
+  return ((int(*)(void))fn)();
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglAttachShader
+(JNIEnv *env, jclass c, jint a0, jint a1) {
+  void *fn = sym("glAttachShader");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglDetachShader
+(JNIEnv *env, jclass c, jint a0, jint a1) {
+  void *fn = sym("glDetachShader");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglLinkProgram
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glLinkProgram");
+  if (!fn) { return; }
+  ((void(*)(unsigned int))fn)((unsigned int)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglUniform1f
+(JNIEnv *env, jclass c, jint a0, jfloat a1) {
+  void *fn = sym("glUniform1f");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,float))fn)((unsigned int)a0, (float)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglUseProgram
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glUseProgram");
+  if (!fn) { return; }
+  ((void(*)(unsigned int))fn)((unsigned int)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglUniform2f
+(JNIEnv *env, jclass c, jint a0, jfloat a1, jfloat a2) {
+  void *fn = sym("glUniform2f");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,float,float))fn)((unsigned int)a0, (float)a1, (float)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglUniform3f
+(JNIEnv *env, jclass c, jint a0, jfloat a1, jfloat a2, jfloat a3) {
+  void *fn = sym("glUniform3f");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,float,float,float))fn)((unsigned int)a0, (float)a1, (float)a2, (float)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglUniform4f
+(JNIEnv *env, jclass c, jint a0, jfloat a1, jfloat a2, jfloat a3, jfloat a4) {
+  void *fn = sym("glUniform4f");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,float,float,float,float))fn)((unsigned int)a0, (float)a1, (float)a2, (float)a3, (float)a4);
+}
+
+JNIEXPORT jboolean JNICALL Java_org_lwjgl_opengl_GL20_nglIsProgram
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glIsProgram");
+  if (!fn) { return 0; }
+  return ((unsigned int(*)(unsigned int))fn)((unsigned int)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglUniform1i
+(JNIEnv *env, jclass c, jint a0, jint a1) {
+  void *fn = sym("glUniform1i");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglUniform2i
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2) {
+  void *fn = sym("glUniform2i");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglUniform3i
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3) {
+  void *fn = sym("glUniform3i");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglUniform3iv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glUniform3iv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglUniform3fv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glUniform3fv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglDrawBuffers
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glDrawBuffers");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglUniform2iv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glUniform2iv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglGetProgramiv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glGetProgramiv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglGetShaderiv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glGetShaderiv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglUniform1iv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glUniform1iv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglGetUniformiv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glGetUniformiv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglUniform4fv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glUniform4fv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglUniform4iv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glUniform4iv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglGetUniformfv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glGetUniformfv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglGetActiveUniform
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jlong a3, jlong a4, jlong a5, jlong a6) {
+  void *fn = sym("glGetActiveUniform");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned long long,unsigned long long,unsigned long long,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned long long)a3, (unsigned long long)a4, (unsigned long long)a5, (unsigned long long)a6);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglVertexAttrib4s
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glVertexAttrib4s");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,void*,void*,void*,void*))fn)((unsigned int)a0, (void*)0, (void*)0, (void*)0, (void*)0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglVertexAttribPointer
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jboolean a3, jint a4, jlong a5) {
+  void *fn = sym("glVertexAttribPointer");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned char,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned char)a3, (unsigned int)a4, (unsigned long long)a5);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglVertexAttribPointerBO
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jboolean a3, jint a4, jlong a5) {
+  void *fn = sym("glVertexAttribPointerBO");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned char,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned char)a3, (unsigned int)a4, (unsigned long long)a5);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglVertexAttrib3f
+(JNIEnv *env, jclass c, jint a0, jfloat a1, jfloat a2, jfloat a3) {
+  void *fn = sym("glVertexAttrib3f");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,float,float,float))fn)((unsigned int)a0, (float)a1, (float)a2, (float)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglEnableVertexAttribArray
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glEnableVertexAttribArray");
+  if (!fn) { return; }
+  ((void(*)(unsigned int))fn)((unsigned int)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglGetVertexAttribdv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glGetVertexAttribdv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglUniformMatrix3fv
+(JNIEnv *env, jclass c, jint a0, jint a1, jboolean a2, jlong a3) {
+  void *fn = sym("glUniformMatrix3fv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned char,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned char)a2, (unsigned long long)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglDisableVertexAttribArray
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glDisableVertexAttribArray");
+  if (!fn) { return; }
+  ((void(*)(unsigned int))fn)((unsigned int)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglGetVertexAttribPointerv2
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glGetVertexAttribPointerv2");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglGetVertexAttribiv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glGetVertexAttribiv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglUniformMatrix2fv
+(JNIEnv *env, jclass c, jint a0, jint a1, jboolean a2, jlong a3) {
+  void *fn = sym("glUniformMatrix2fv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned char,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned char)a2, (unsigned long long)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglGetAttachedShaders
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2, jlong a3) {
+  void *fn = sym("glGetAttachedShaders");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2, (unsigned long long)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglVertexAttrib4f
+(JNIEnv *env, jclass c, jint a0, jfloat a1, jfloat a2, jfloat a3, jfloat a4) {
+  void *fn = sym("glVertexAttrib4f");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,float,float,float,float))fn)((unsigned int)a0, (float)a1, (float)a2, (float)a3, (float)a4);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglGetVertexAttribfv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glGetVertexAttribfv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT jobject JNICALL Java_org_lwjgl_opengl_GL20_nglGetVertexAttribPointerv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glGetVertexAttribPointerv");
+  if (!fn) { return 0; }
+  return ((void*(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT jint JNICALL Java_org_lwjgl_opengl_GL20_nglGetUniformLocation
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glGetUniformLocation");
+  if (!fn) { return 0; }
+  return ((int(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglGetShaderInfoLog
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2, jlong a3) {
+  void *fn = sym("glGetShaderInfoLog");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2, (unsigned long long)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglVertexAttrib1d
+(JNIEnv *env, jclass c, jint a0, jdouble a1) {
+  void *fn = sym("glVertexAttrib1d");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,double))fn)((unsigned int)a0, (double)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglVertexAttrib1s
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glVertexAttrib1s");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,void*))fn)((unsigned int)a0, (void*)0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglVertexAttrib2s
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glVertexAttrib2s");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,void*,void*))fn)((unsigned int)a0, (void*)0, (void*)0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglValidateProgram
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glValidateProgram");
+  if (!fn) { return; }
+  ((void(*)(unsigned int))fn)((unsigned int)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglVertexAttrib4d
+(JNIEnv *env, jclass c, jint a0, jdouble a1, jdouble a2, jdouble a3, jdouble a4) {
+  void *fn = sym("glVertexAttrib4d");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,double,double,double,double))fn)((unsigned int)a0, (double)a1, (double)a2, (double)a3, (double)a4);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglVertexAttrib3s
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glVertexAttrib3s");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,void*,void*,void*))fn)((unsigned int)a0, (void*)0, (void*)0, (void*)0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglGetShaderSource
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2, jlong a3) {
+  void *fn = sym("glGetShaderSource");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2, (unsigned long long)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglVertexAttrib3d
+(JNIEnv *env, jclass c, jint a0, jdouble a1, jdouble a2, jdouble a3) {
+  void *fn = sym("glVertexAttrib3d");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,double,double,double))fn)((unsigned int)a0, (double)a1, (double)a2, (double)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglVertexAttrib1f
+(JNIEnv *env, jclass c, jint a0, jfloat a1) {
+  void *fn = sym("glVertexAttrib1f");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,float))fn)((unsigned int)a0, (float)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglVertexAttrib2d
+(JNIEnv *env, jclass c, jint a0, jdouble a1, jdouble a2) {
+  void *fn = sym("glVertexAttrib2d");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,double,double))fn)((unsigned int)a0, (double)a1, (double)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglVertexAttrib4Nub
+(JNIEnv *env, jclass c, jint a0, jbyte a1, jbyte a2, jbyte a3, jbyte a4) {
+  void *fn = sym("glVertexAttrib4Nub");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned char,unsigned char,unsigned char,unsigned char))fn)((unsigned int)a0, (unsigned char)a1, (unsigned char)a2, (unsigned char)a3, (unsigned char)a4);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglVertexAttrib2f
+(JNIEnv *env, jclass c, jint a0, jfloat a1, jfloat a2) {
+  void *fn = sym("glVertexAttrib2f");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,float,float))fn)((unsigned int)a0, (float)a1, (float)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglGetProgramInfoLog
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2, jlong a3) {
+  void *fn = sym("glGetProgramInfoLog");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2, (unsigned long long)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglUniformMatrix4fv
+(JNIEnv *env, jclass c, jint a0, jint a1, jboolean a2, jlong a3) {
+  void *fn = sym("glUniformMatrix4fv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned char,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned char)a2, (unsigned long long)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglGetActiveAttrib
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jlong a3, jlong a4, jlong a5, jlong a6) {
+  void *fn = sym("glGetActiveAttrib");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned long long,unsigned long long,unsigned long long,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned long long)a3, (unsigned long long)a4, (unsigned long long)a5, (unsigned long long)a6);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglStencilOpSeparate
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3) {
+  void *fn = sym("glStencilOpSeparate");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3);
+}
+
+JNIEXPORT jint JNICALL Java_org_lwjgl_opengl_GL20_nglGetAttribLocation
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glGetAttribLocation");
+  if (!fn) { return 0; }
+  return ((int(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglStencilMaskSeparate
+(JNIEnv *env, jclass c, jint a0, jint a1) {
+  void *fn = sym("glStencilMaskSeparate");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglBindAttribLocation
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glBindAttribLocation");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglBlendEquationSeparate
+(JNIEnv *env, jclass c, jint a0, jint a1) {
+  void *fn = sym("glBlendEquationSeparate");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL20_nglStencilFuncSeparate
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3) {
+  void *fn = sym("glStencilFuncSeparate");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL21_nglUniformMatrix2x3fv
+(JNIEnv *env, jclass c, jint a0, jint a1, jboolean a2, jlong a3) {
+  void *fn = sym("glUniformMatrix2x3fv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned char,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned char)a2, (unsigned long long)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL21_nglUniformMatrix2x4fv
+(JNIEnv *env, jclass c, jint a0, jint a1, jboolean a2, jlong a3) {
+  void *fn = sym("glUniformMatrix2x4fv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned char,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned char)a2, (unsigned long long)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL21_nglUniformMatrix4x2fv
+(JNIEnv *env, jclass c, jint a0, jint a1, jboolean a2, jlong a3) {
+  void *fn = sym("glUniformMatrix4x2fv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned char,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned char)a2, (unsigned long long)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL21_nglUniformMatrix3x2fv
+(JNIEnv *env, jclass c, jint a0, jint a1, jboolean a2, jlong a3) {
+  void *fn = sym("glUniformMatrix3x2fv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned char,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned char)a2, (unsigned long long)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL21_nglUniformMatrix4x3fv
+(JNIEnv *env, jclass c, jint a0, jint a1, jboolean a2, jlong a3) {
+  void *fn = sym("glUniformMatrix4x3fv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned char,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned char)a2, (unsigned long long)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL21_nglUniformMatrix3x4fv
+(JNIEnv *env, jclass c, jint a0, jint a1, jboolean a2, jlong a3) {
+  void *fn = sym("glUniformMatrix3x4fv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned char,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned char)a2, (unsigned long long)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglGetIntegeri_v
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glGetIntegeri_v");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT jboolean JNICALL Java_org_lwjgl_opengl_GL30_nglIsEnabledi
+(JNIEnv *env, jclass c, jint a0, jint a1) {
+  void *fn = sym("glIsEnabledi");
+  if (!fn) { return 0; }
+  return ((unsigned int(*)(unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglUniform1uiv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glUniform1uiv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglClampColor
+(JNIEnv *env, jclass c, jint a0, jint a1) {
+  void *fn = sym("glClampColor");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1);
+}
+
+JNIEXPORT jboolean JNICALL Java_org_lwjgl_opengl_GL30_nglIsVertexArray
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glIsVertexArray");
+  if (!fn) { return 0; }
+  return ((unsigned int(*)(unsigned int))fn)((unsigned int)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglUniform3ui
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3) {
+  void *fn = sym("glUniform3ui");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglUniform1ui
+(JNIEnv *env, jclass c, jint a0, jint a1) {
+  void *fn = sym("glUniform1ui");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglUniform3uiv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glUniform3uiv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglColorMaski
+(JNIEnv *env, jclass c, jint a0, jboolean a1, jboolean a2, jboolean a3, jboolean a4) {
+  void *fn = sym("glColorMaski");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned char,unsigned char,unsigned char,unsigned char))fn)((unsigned int)a0, (unsigned char)a1, (unsigned char)a2, (unsigned char)a3, (unsigned char)a4);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglUniform2uiv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glUniform2uiv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglGetUniformuiv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glGetUniformuiv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglGetBooleani_v
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glGetBooleani_v");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglEnablei
+(JNIEnv *env, jclass c, jint a0, jint a1) {
+  void *fn = sym("glEnablei");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglDisablei
+(JNIEnv *env, jclass c, jint a0, jint a1) {
+  void *fn = sym("glDisablei");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglUniform2ui
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2) {
+  void *fn = sym("glUniform2ui");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglUniform4uiv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glUniform4uiv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglUniform4ui
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4) {
+  void *fn = sym("glUniform4ui");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4);
+}
+
+JNIEXPORT jboolean JNICALL Java_org_lwjgl_opengl_GL30_nglIsFramebuffer
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glIsFramebuffer");
+  if (!fn) { return 0; }
+  return ((unsigned int(*)(unsigned int))fn)((unsigned int)a0);
+}
+
+JNIEXPORT jobject JNICALL Java_org_lwjgl_opengl_GL30_nglGetStringi
+(JNIEnv *env, jclass c, jint a0, jint a1) {
+  void *fn = sym("glGetStringi");
+  if (!fn) { return 0; }
+  return ((void*(*)(unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglClearBufferiv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glClearBufferiv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglClearBufferfi
+(JNIEnv *env, jclass c, jint a0, jint a1, jfloat a2, jint a3) {
+  void *fn = sym("glClearBufferfi");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,float,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (float)a2, (unsigned int)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglClearBufferfv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glClearBufferfv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglVertexAttribIPointer
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jlong a4) {
+  void *fn = sym("glVertexAttribIPointer");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned long long)a4);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglClearBufferuiv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glClearBufferuiv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglBeginConditionalRender
+(JNIEnv *env, jclass c, jint a0, jint a1) {
+  void *fn = sym("glBeginConditionalRender");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglVertexAttribI2ui
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2) {
+  void *fn = sym("glVertexAttribI2ui");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglFramebufferTexture1D
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4) {
+  void *fn = sym("glFramebufferTexture1D");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglVertexAttribI2i
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2) {
+  void *fn = sym("glVertexAttribI2i");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglVertexAttribI4i
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4) {
+  void *fn = sym("glVertexAttribI4i");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglVertexAttribI3iv
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glVertexAttribI3iv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglBindFragDataLocation
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glBindFragDataLocation");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglVertexAttribI3ui
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3) {
+  void *fn = sym("glVertexAttribI3ui");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglVertexAttribI4usv
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glVertexAttribI4usv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglVertexAttribI4bv
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glVertexAttribI4bv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglVertexAttribI3i
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3) {
+  void *fn = sym("glVertexAttribI3i");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3);
+}
+
+JNIEXPORT jboolean JNICALL Java_org_lwjgl_opengl_GL30_nglIsRenderbuffer
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glIsRenderbuffer");
+  if (!fn) { return 0; }
+  return ((unsigned int(*)(unsigned int))fn)((unsigned int)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglVertexAttribI4iv
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glVertexAttribI4iv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT jint JNICALL Java_org_lwjgl_opengl_GL30_nglGetFragDataLocation
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glGetFragDataLocation");
+  if (!fn) { return 0; }
+  return ((int(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglVertexAttribI1i
+(JNIEnv *env, jclass c, jint a0, jint a1) {
+  void *fn = sym("glVertexAttribI1i");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglVertexAttribI1ui
+(JNIEnv *env, jclass c, jint a0, jint a1) {
+  void *fn = sym("glVertexAttribI1ui");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglGetVertexAttribIiv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glGetVertexAttribIiv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglVertexAttribI4uiv
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glVertexAttribI4uiv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglVertexAttribI4ubv
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glVertexAttribI4ubv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglEndConditionalRender
+(JNIEnv *env, jclass c) {
+  void *fn = sym("glEndConditionalRender");
+  if (!fn) { return; }
+  ((void(*)(void))fn)();
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglFlushMappedBufferRange
+(JNIEnv *env, jclass c, jint a0, jlong a1, jlong a2) {
+  void *fn = sym("glFlushMappedBufferRange");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned long long,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglBindRenderbuffer
+(JNIEnv *env, jclass c, jint a0, jint a1) {
+  void *fn = sym("glBindRenderbuffer");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglGenRenderbuffers
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glGenRenderbuffers");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglGetRenderbufferParameteriv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glGetRenderbufferParameteriv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglDeleteFramebuffers
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glDeleteFramebuffers");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglVertexAttribIPointerBO
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jlong a4) {
+  void *fn = sym("glVertexAttribIPointerBO");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned long long)a4);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglVertexAttribI1iv
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glVertexAttribI1iv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglVertexAttribI4sv
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glVertexAttribI4sv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglVertexAttribI2uiv
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glVertexAttribI2uiv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglGenFramebuffers
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glGenFramebuffers");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT jobject JNICALL Java_org_lwjgl_opengl_GL30_nglMapBufferRange
+(JNIEnv *env, jclass c, jint a0, jlong a1, jlong a2, jint a3, jobject a4) {
+  void *fn = sym("glMapBufferRange");
+  if (!fn) { return 0; }
+  return ((void*(*)(unsigned int,unsigned long long,unsigned long long,unsigned int,void*))fn)((unsigned int)a0, (unsigned long long)a1, (unsigned long long)a2, (unsigned int)a3, (*env->GetDirectBufferAddress(env, a4)));
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglVertexAttribI4ui
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4) {
+  void *fn = sym("glVertexAttribI4ui");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglVertexAttribI1uiv
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glVertexAttribI1uiv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglGetVertexAttribIuiv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glGetVertexAttribIuiv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglVertexAttribI3uiv
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glVertexAttribI3uiv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglDeleteRenderbuffers
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glDeleteRenderbuffers");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglRenderbufferStorage
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3) {
+  void *fn = sym("glRenderbufferStorage");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3);
+}
+
+JNIEXPORT jint JNICALL Java_org_lwjgl_opengl_GL30_nglCheckFramebufferStatus
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glCheckFramebufferStatus");
+  if (!fn) { return 0; }
+  return ((int(*)(unsigned int))fn)((unsigned int)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglBindFramebuffer
+(JNIEnv *env, jclass c, jint a0, jint a1) {
+  void *fn = sym("glBindFramebuffer");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglFramebufferTexture2D
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4) {
+  void *fn = sym("glFramebufferTexture2D");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglVertexAttribI2iv
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glVertexAttribI2iv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglTexParameterIiv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glTexParameterIiv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglBeginTransformFeedback
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glBeginTransformFeedback");
+  if (!fn) { return; }
+  ((void(*)(unsigned int))fn)((unsigned int)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglGetTexParameterIuiv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glGetTexParameterIuiv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglFramebufferTextureLayer
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4) {
+  void *fn = sym("glFramebufferTextureLayer");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglGetTexParameterIiv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glGetTexParameterIiv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglTransformFeedbackVaryings
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2, jint a3) {
+  void *fn = sym("glTransformFeedbackVaryings");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2, (unsigned int)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglFramebufferRenderbuffer
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3) {
+  void *fn = sym("glFramebufferRenderbuffer");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglEndTransformFeedback
+(JNIEnv *env, jclass c) {
+  void *fn = sym("glEndTransformFeedback");
+  if (!fn) { return; }
+  ((void(*)(void))fn)();
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglTexParameterIuiv
+(JNIEnv *env, jclass c, jint a0, jint a1, jlong a2) {
+  void *fn = sym("glTexParameterIuiv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned long long)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglGetTransformFeedbackVarying
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jlong a3, jlong a4, jlong a5, jlong a6) {
+  void *fn = sym("glGetTransformFeedbackVarying");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned long long,unsigned long long,unsigned long long,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned long long)a3, (unsigned long long)a4, (unsigned long long)a5, (unsigned long long)a6);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglGenVertexArrays
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glGenVertexArrays");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglBindVertexArray
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glBindVertexArray");
+  if (!fn) { return; }
+  ((void(*)(unsigned int))fn)((unsigned int)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglBindBufferBase
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2) {
+  void *fn = sym("glBindBufferBase");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglBindBufferRange
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jlong a3, jlong a4) {
+  void *fn = sym("glBindBufferRange");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned long long,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned long long)a3, (unsigned long long)a4);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglFramebufferTexture3D
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4, jint a5) {
+  void *fn = sym("glFramebufferTexture3D");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4, (unsigned int)a5);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglGenerateMipmap
+(JNIEnv *env, jclass c, jint a0) {
+  void *fn = sym("glGenerateMipmap");
+  if (!fn) { return; }
+  ((void(*)(unsigned int))fn)((unsigned int)a0);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglBlitFramebuffer
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4, jint a5, jint a6, jint a7, jint a8, jint a9) {
+  void *fn = sym("glBlitFramebuffer");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4, (unsigned int)a5, (unsigned int)a6, (unsigned int)a7, (unsigned int)a8, (unsigned int)a9);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglDeleteVertexArrays
+(JNIEnv *env, jclass c, jint a0, jlong a1) {
+  void *fn = sym("glDeleteVertexArrays");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned long long)a1);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglGetFramebufferAttachmentParameteriv
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jlong a3) {
+  void *fn = sym("glGetFramebufferAttachmentParameteriv");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned long long))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned long long)a3);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GL30_nglRenderbufferStorageMultisample
+(JNIEnv *env, jclass c, jint a0, jint a1, jint a2, jint a3, jint a4) {
+  void *fn = sym("glRenderbufferStorageMultisample");
+  if (!fn) { return; }
+  ((void(*)(unsigned int,unsigned int,unsigned int,unsigned int,unsigned int))fn)((unsigned int)a0, (unsigned int)a1, (unsigned int)a2, (unsigned int)a3, (unsigned int)a4);
+}
