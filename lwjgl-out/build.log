@@ -1,0 +1,10 @@
+lwjgl/ios_glue.c:159:5: error: call to undeclared function 'call_iosinput_void'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+  159 |     call_iosinput_void(env, "pump", "()V", NULL);
+      |     ^
+lwjgl/ios_glue.c:233:13: error: static declaration of 'call_iosinput_void' follows non-static declaration
+  233 | static void call_iosinput_void(JNIEnv *env, const char *method, const char *sig, jobject arg) {
+      |             ^
+lwjgl/ios_glue.c:159:5: note: previous implicit declaration is here
+  159 |     call_iosinput_void(env, "pump", "()V", NULL);
+      |     ^
+2 errors generated.
