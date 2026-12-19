@@ -92,7 +92,6 @@
 
 - (NSInteger)surfW { return _w; }
 - (NSInteger)surfH { return _h; }
-- (void)bindGL { [EAGLContext setCurrentContext:_ctx]; glBindRenderbufferOES(GL_RENDERBUFFER_OES, _rb); }
 
 /* touch -> pointer queue (RubyDung uses mouse buttons; map primary touch) */
 static GameView *g_current;
