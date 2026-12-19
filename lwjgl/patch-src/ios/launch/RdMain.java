@@ -13,7 +13,10 @@ public final class RdMain {
         RubyDung rd = new RubyDung();
         try {
             rd.init();
-            System.out.println("[RdMain] init OK: " + Display.getWidth() + "x" + Display.getHeight());
+            System.out.println("[RdMain] init OK");
+            System.out.flush();
+            System.out.println("[RdMain] display " + Display.getWidth() + "x" + Display.getHeight());
+            System.out.flush();
         } catch (Throwable t) {
             System.out.println("[RdMain] init THREW:");
             t.printStackTrace(System.out);
@@ -35,6 +38,10 @@ public final class RdMain {
                 Display.update();
                 Display.sync(60);
                 frames++;
+                if (frames == 60 || frames % 300 == 0) {
+                    System.out.println("[RdMain] rendering: frames=" + frames + " ticks=" + ticks);
+                    System.out.flush();
+                }
             }
         } catch (Throwable t) {
             System.out.println("[RdMain] loop THREW at frame " + frames + ":");
