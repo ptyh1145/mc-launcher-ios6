@@ -281,6 +281,10 @@ JNIEXPORT void JNICALL Java_org_lwjgl_input_Mouse_nSetCursorPosition(JNIEnv *env
 JNIEXPORT jlong JNICALL Java_org_lwjgl_System_SysUtil_nGetCurrentTime(JNIEnv *env, jclass c) { return (jlong)mcl_time_ns(); }
 JNIEXPORT jlong JNICALL Java_org_lwjgl_System_SysUtil_nGetMemorySize(JNIEnv *env, jclass c) { return (jlong)mcl_memsize_mb() * 1024 * 1024; }
 
+/* Build marker: greppable in the binary so a stale pack is never mistaken for
+ * a fresh one when reading device logs. */
+const char mcl_lwjgl_build[] = "lwjgl-ios 2026-12-19e noop-address-fallback";
+
 /* ================= generic LWJGL2 core natives (init path) =================
  * Discovered on-device: UnsatisfiedLinkError org.lwjgl.DefaultSysImplementation
  * .getPointerSize()I - Sys.<clinit> needs these before Display ever runs. */

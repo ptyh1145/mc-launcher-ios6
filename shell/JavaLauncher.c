@@ -176,6 +176,17 @@ int launchJVM(int argc, char *argv[]) {
     char natives[640]; path_join(natives, sizeof(natives), g_mc, "libraries/natives");
     char gamedir[640]; path_join(gamedir, sizeof(gamedir), g_mc, ".");
 
+    /* Which liblwjgl is actually on disk? Without this a stale pack looks
+     * identical to a fresh one in the log. */
+    {
+        char lj[768]; path_join(lj, sizeof(lj), natives, "liblwjgl.jnilib");
+        struct stat ls;
+        if (stat(lj, &ls) == 0)
+            debug("liblwjgl: %ld bytes, mtime %ld\n", (long)ls.st_size, (long)ls.st_mtime);
+        else
+            debug("liblwjgl: NOT PRESENT (%s)\n", lj);
+    }
+
     char classpath[32768]; classpath[0] = '\0';
     {
         char pjar[640]; path_join(pjar, sizeof(pjar), g_mc, "patch");

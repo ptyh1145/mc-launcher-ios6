@@ -124,14 +124,27 @@ static void WriteCfg(NSString *file, NSString *text) {
         if (![name hasSuffix:@".zip"]) continue;
         NSString *stem = [name substringToIndex:[name length] - 4];
         if (![stem length]) continue;
+        NSString *src = [NSString stringWithFormat:@"%@/%@", SRC, name];
         NSString *target = [NSString stringWithFormat:@"%@/%@", @PACKS_ROOT, stem];
-        if ([fm fileExistsAtPath:target]) continue;
+
+        /* Re-import when the zip is newer than the installed pack, otherwise a
+         * rebuilt pack (new liblwjgl / new jar) would silently never arrive. */
+        NSDictionary *sa = [fm attributesOfItemAtPath:src error:NULL];
+        NSDictionary *ta = [fm attributesOfItemAtPath:target error:NULL];
+        if (ta && [sa fileModificationDate] > [ta fileModificationDate]) {
+            [fm removeItemAtPath:target error:NULL];
+            [self appendLog:[NSString stringWithFormat:@"Updating pack '%@' (zip is newer)", stem]];
+        } else if ([fm fileExistsAtPath:target]) {
+            continue;
+        }
 
         [fm createDirectoryAtPath:target withIntermediateDirectories:YES attributes:NULL error:NULL];
         char err[256]; err[0] = '\0';
-        int rc = miniunzip_extract([[NSString stringWithFormat:@"%@/%@", SRC, name] UTF8String],
-                                   [target UTF8String], err, sizeof(err));
+        int rc = miniunzip_extract([src UTF8String], [target UTF8String], err, sizeof(err));
         if (rc == 0) {
+            /* keep the extracted tree older than nothing: mtime now, so a later
+             * drop of the same zip still wins by being newer */
+            [fm setAttributes:@{NSFileModificationDate: [NSDate date]} ofItemAtPath:target error:NULL];
             [self appendLog:[NSString stringWithFormat:@"Imported pack '%@'", stem]];
             imported++;
         } else {
