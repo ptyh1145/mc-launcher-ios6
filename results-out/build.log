@@ -1,0 +1,51 @@
+=== build ===
+/Users/runner/work/mc-launcher-ios6/mc-launcher-ios6/tools/ios-cc -Wall -Wno-unused-function -Ipojav-ref -c main.m -o main.o
+/Users/runner/work/mc-launcher-ios6/mc-launcher-ios6/tools/ios-cc -Wall -Wno-unused-function -Ipojav-ref -c AppDelegate.m -o AppDelegate.o
+/Users/runner/work/mc-launcher-ios6/mc-launcher-ios6/tools/ios-cc -Wall -Wno-unused-function -Ipojav-ref -c HomeViewController.m -o HomeViewController.o
+HomeViewController.m:114:53: warning: '/*' within block comment [-Wcomment]
+  114 | /* In-app instance import: any /var/mobile/DataPacks/*.zip that has no matching
+      |                                                     ^
+1 warning generated.
+/Users/runner/work/mc-launcher-ios6/mc-launcher-ios6/tools/ios-cc -Wall -Wno-unused-function -Ipojav-ref -c JavaLauncher.c -o JavaLauncher.o
+JavaLauncher.c:44:21: warning: unused variable 'const_appclasspath' [-Wunused-variable]
+   44 | static const char** const_appclasspath = NULL;
+      |                     ^~~~~~~~~~~~~~~~~~
+1 warning generated.
+/Users/runner/work/mc-launcher-ios6/mc-launcher-ios6/tools/ios-cc -Wall -Wno-unused-function -Ipojav-ref -c bridge_shim.m -o bridge_shim.o
+/Users/runner/work/mc-launcher-ios6/mc-launcher-ios6/tools/ios-cc -Wall -Wno-unused-function -Ipojav-ref -c game_view_ios.m -o game_view_ios.o
+game_view_ios.m:21:19: warning: 'CAEAGLLayer' may not respond to 'initWithFrame:'
+   21 |     self = [super initWithFrame:f];
+      |             ~~~~~ ^
+1 warning generated.
+/Users/runner/work/mc-launcher-ios6/mc-launcher-ios6/tools/ios-cc -Wall -Wno-unused-function -Ipojav-ref -c controls_view_ios.m -o controls_view_ios.o
+/Users/runner/work/mc-launcher-ios6/mc-launcher-ios6/tools/ios-cc -Wall -Wno-unused-function -Ipojav-ref -c jit_probe.c -o jit_probe.o
+/Users/runner/work/mc-launcher-ios6/mc-launcher-ios6/tools/ios-cc -Wall -Wno-unused-function -Ipojav-ref -c miniunzip.c -o miniunzip.o
+/Users/runner/work/mc-launcher-ios6/mc-launcher-ios6/tools/ios-cc -Wall -Wno-unused-function -Ipojav-ref -c pojav-ref/log.m -o log.o
+/Users/runner/work/mc-launcher-ios6/mc-launcher-ios6/tools/ios-cc -o mclauncher.app/mclauncher main.o AppDelegate.o HomeViewController.o JavaLauncher.o bridge_shim.o game_view_ios.o controls_view_ios.o jit_probe.o miniunzip.o log.o -framework Foundation -framework UIKit -framework CoreFoundation -framework OpenGLES -framework QuartzCore -Wl,-U,__tlv_bootstrap -Wl,-U,__tlv_atexit -Wl,-U,_openat -Wl,-U,_fstatat -Wl,-U,_renameat -Wl,-U,_unlinkat -Wl,-exported_symbols_list,exported-symbols.txt -lz
+cp Info.plist mclauncher.app/Info.plist
+cp icon.png icon@2x.png mclauncher.app/
+retagged mclauncher.app/mclauncher to armv7
+signed mclauncher.app/mclauncher
+/Users/runner/work/mc-launcher-ios6/mc-launcher-ios6/tools/ios-cc -Wall -Wno-unused-function -Ipojav-ref -c main.c -o main_c.o
+/Users/runner/work/mc-launcher-ios6/mc-launcher-ios6/tools/ios-cc -Wall -Wno-unused-function -Ipojav-ref -c JavaLauncher.c -o JavaLauncher_c.o
+JavaLauncher.c:44:21: warning: unused variable 'const_appclasspath' [-Wunused-variable]
+   44 | static const char** const_appclasspath = NULL;
+      |                     ^~~~~~~~~~~~~~~~~~
+1 warning generated.
+/Users/runner/work/mc-launcher-ios6/mc-launcher-ios6/tools/ios-cc -Wall -Wno-unused-function -Ipojav-ref -c pojav-ref/log.m -o log_c.o
+/Users/runner/work/mc-launcher-ios6/mc-launcher-ios6/tools/ios-cc -o mclauncher main_c.o JavaLauncher_c.o log_c.o -framework CoreFoundation -framework Foundation -Wl,-U,__tlv_bootstrap -Wl,-U,__tlv_atexit -Wl,-U,_openat -Wl,-U,_fstatat -Wl,-U,_renameat -Wl,-U,_unlinkat
+retagged mclauncher to armv7
+signed mclauncher
+=== verify ===
+shell/mclauncher.app/mclauncher: Mach-O executable arm_v7
+Non-fat file: shell/mclauncher.app/mclauncher is architecture: armv7
+      cmd LC_VERSION_MIN_IPHONEOS
+  cmdsize 16
+  version 6.1
+      sdk 6.1
+(unsigned in CI - AppSync handles on-device; sign with ldid before manual use)
+=== deb ===
+deb built shell/mclauncher_0.2.0_iphoneos-arm.deb ( 32K); control members:
+./
+./postinst
+./control

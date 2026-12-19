@@ -1,0 +1,5 @@
+status=success
+commit=fb849dd41dd6710046efa22194a3a688c53d7cb1
+run=50448429086
+time=2026-12-19T05:22:29Z
+shell/mclauncher.app/mclauncher: Mach-O executable arm_v7
