@@ -144,6 +144,10 @@ UIView *mcl_make_game_view(void) {
 
 /* C entry used by JavaLauncher (any thread safe) */
 #include <dispatch/dispatch.h>
+#import "controls_view_ios.h"
 void mcl_install_game_view(void) {
-    dispatch_async(dispatch_get_main_queue(), ^{ mcl_make_game_view(); });
+    dispatch_async(dispatch_get_main_queue(), ^{
+        mcl_make_game_view();
+        [ControlsView install];   /* sits above the GL surface */
+    });
 }

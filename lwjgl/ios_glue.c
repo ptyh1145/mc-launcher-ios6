@@ -153,7 +153,11 @@ JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXContextImplementation_nDestro
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXContextImplementation_nMakeCurrent
 (JNIEnv *env, jclass c, jobject p) { mcl_gl_makeCurrent(); }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXContextImplementation_nSwapBuffers
-(JNIEnv *env, jclass c, jobject p) { mcl_gl_swapBuffers(); }
+(JNIEnv *env, jclass c, jobject p) {
+    mcl_gl_swapBuffers();
+    /* one pump per presented frame: drains the UIKit ring into LWJGL2's queues */
+    call_iosinput_void(env, "pump", "()V", NULL);
+}
 JNIEXPORT jboolean JNICALL Java_org_lwjgl_opengl_MacOSXContextImplementation_nIsCurrent
 (JNIEnv *env, jclass c, jobject p) { return 1; }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXContextImplementation_nSetSwapInterval
@@ -225,8 +229,19 @@ JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXPbufferPeerInfo_nDestroy(JNIE
 
 /* ---- native keyboard/mouse registration (Carbon listeners - we no-op,
  *      events arrive via mcl_post_* from the UIKit input bridge) ---- */
-JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXNativeKeyboard_nRegisterKeyListener(JNIEnv *env, jclass c, jobject b) { }
-JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXNativeKeyboard_nUnregisterKeyListener(JNIEnv *env, jclass c, jobject b) { }
+/* ---- input bridge: capture the queue objects, then pump every frame ---- */
+static void call_iosinput_void(JNIEnv *env, const char *method, const char *sig, jobject arg) {
+    jclass cls = (*env)->FindClass(env, "org/lwjgl/opengl/IosInput");
+    if (!cls) { (*env)->ExceptionClear(env); return; }
+    jmethodID mid = (*env)->GetStaticMethodID(env, cls, method, sig);
+    if (mid) (*env)->CallStaticVoidMethod(env, cls, mid, arg);
+    else (*env)->ExceptionClear(env);
+}
+
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXNativeKeyboard_nRegisterKeyListener(JNIEnv *env, jobject self, jobject b) {
+    call_iosinput_void(env, "attachKeyboard", "(Ljava/lang/Object;)V", self);
+}
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXNativeKeyboard_nUnregisterKeyListener(JNIEnv *env, jobject self, jobject b) { }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXNativeMouse_nGrabMouse(JNIEnv *env, jclass c, jboolean g) { }
 /* descriptor: (IIIIILjava/nio/IntBuffer;ILjava/nio/IntBuffer;I)J */
 JNIEXPORT jlong JNICALL Java_org_lwjgl_opengl_MacOSXNativeMouse_nCreateCursor
@@ -235,8 +250,37 @@ JNIEXPORT jlong JNICALL Java_org_lwjgl_opengl_MacOSXNativeMouse_nCreateCursor
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXNativeMouse_nDestroyCursor(JNIEnv *env, jclass c, jlong h) { }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXNativeMouse_nSetCursor(JNIEnv *env, jclass c, jlong h) { }
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXNativeMouse_nSetCursorPosition(JNIEnv *env, jclass c, jobject b, jint x, jint y) { }
-JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXNativeMouse_nRegisterMouseListener(JNIEnv *env, jclass c, jobject b) { }
-JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXNativeMouse_nUnregisterMouseListener(JNIEnv *env, jclass c, jobject b) { }
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXNativeMouse_nRegisterMouseListener(JNIEnv *env, jobject self, jobject b) {
+    call_iosinput_void(env, "attachMouse", "(Ljava/lang/Object;)V", self);
+}
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_MacOSXNativeMouse_nUnregisterMouseListener(JNIEnv *env, jobject self, jobject b) { }
+
+/* ================= IosInput native ring accessors =================
+ * The Java bridge (org.lwjgl.opengl.IosInput) drains the launcher-side event
+ * rings each frame and feeds LWJGL2's MacOSXNativeKeyboard/Mouse queues. */
+JNIEXPORT jboolean JNICALL Java_org_lwjgl_opengl_IosInput_nNextKey
+(JNIEnv *env, jclass c, jintArray out3) {
+    unsigned int v[3];
+    if (!mcl_ev_key(v)) return 0;
+    (*env)->SetIntArrayRegion(env, out3, 0, 3, (const jint *)v);
+    return 1;
+}
+JNIEXPORT jboolean JNICALL Java_org_lwjgl_opengl_IosInput_nNextMouse
+(JNIEnv *env, jclass c, jintArray out5) {
+    int v[5];
+    if (!mcl_ev_mouse(v)) return 0;
+    (*env)->SetIntArrayRegion(env, out5, 0, 5, v);
+    return 1;
+}
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_IosInput_nPos
+(JNIEnv *env, jclass c, jintArray out3) {
+    int v[3];
+    mcl_ev_pos(&v[0], &v[1], &v[2]);
+    (*env)->SetIntArrayRegion(env, out3, 0, 3, v);
+}
+JNIEXPORT jlong JNICALL Java_org_lwjgl_opengl_IosInput_nNow(JNIEnv *env, jclass c) {
+    return (jlong) mcl_time_ns();
+}
 
 /* ---- input (Keyboard/Mouse event queues) ---- */
 JNIEXPORT jboolean JNICALL Java_org_lwjgl_input_Keyboard_nNextKeyboardEvent

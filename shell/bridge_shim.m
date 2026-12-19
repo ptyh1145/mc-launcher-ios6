@@ -42,14 +42,16 @@ void mcl_post_key(unsigned short kc, unsigned short ch, int down) {
     if (kc < 256) g_key_down[kc] = down ? 1 : 0;
 }
 void mcl_post_mouse(int dx, int dy, int dz, int button, int down) {
-    /* dx/dy with button==-1 => absolute-position update only */
-    if (button == -1) { g_mx = dx; g_my = dy; return; }
+    /* button == -1 means "movement only": advance the absolute cursor by the
+     * delta and still queue an event, otherwise LWJGL2's Mouse.poll sees no
+     * change and the look-around axis stays dead. */
+    if (button == -1) { g_mx += dx; g_my += dy; }
     int nh = (g_msg_head + 1) % MSG_EV_MAX;
     if (nh != g_msg_tail) { g_msgq[g_msg_head].dx = dx; g_msgq[g_msg_head].dy = dy;
         g_msgq[g_msg_head].dz = dz; g_msgq[g_msg_head].button = button;
         g_msgq[g_msg_head].pressed = down; g_msg_head = nh; }
     if (button == -2) { g_mwheel += dz; return; }
-    g_mx += dx; g_my += dy;
+    if (button >= 0) { g_mx += dx; g_my += dy; }
 }
 int mcl_ev_key(unsigned int *out3) {
     if (g_key_tail == g_key_head) return 0;
