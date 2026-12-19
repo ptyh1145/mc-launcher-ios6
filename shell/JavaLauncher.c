@@ -21,6 +21,7 @@
 
 __attribute__((weak)) extern void mcl_install_game_view(void);
 __attribute__((weak)) extern void mcl_gl_getSize(int *w, int *h);
+__attribute__((weak)) extern void mcl_jit_probe(void);
 
 /* ---- paths ----
  * Packs are imported by the user with iFile into /var/mobile/DataPacks/<name>.zip;
@@ -171,6 +172,11 @@ int launchJVM(int argc, char *argv[]) {
         dup2(fd, 1); dup2(fd, 2);
         if (fd > 2) close(fd);
     }
+
+    /* JIT capability probe - decides whether the aarch32 HotSpot backend is
+     * worth porting. Runs after the log redirect so output lands in
+     * latestlog.txt. */
+    if (&mcl_jit_probe != NULL) mcl_jit_probe();
 
     char libjli[640]; path_join(libjli, sizeof(libjli), g_runtime, "lib/jli/libjli.dylib");
     char natives[640]; path_join(natives, sizeof(natives), g_mc, "libraries/natives");
