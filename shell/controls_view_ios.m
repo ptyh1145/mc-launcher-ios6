@@ -9,6 +9,7 @@
  * drains once per frame into LWJGL2's keyboard/mouse queues.
  * Key codes are LWJGL2's own (Keyboard.KEY_W = 17, ...). */
 #import <UIKit/UIKit.h>
+#import <QuartzCore/QuartzCore.h>
 #import "controls_view_ios.h"
 
 extern void mcl_post_key(unsigned short keycode, unsigned short ch, int down);
@@ -28,13 +29,15 @@ extern void mcl_post_mouse(int dx, int dy, int dz, int button, int down);
 @end
 
 @implementation PadButton
+/* UIButton.highlighted is read-only on the iOS 6 SDK, and we bypass the
+ * control-tracking path anyway, so feedback is done with alpha. */
 - (void)touchesBegan:(NSSet *)t withEvent:(UIEvent *)e {
-    self.highlighted = YES;
+    self.alpha = 0.55f;
     if (self.lwjglKey >= 0) mcl_post_key((unsigned short)self.lwjglKey, 0, 1);
     else mcl_post_mouse(0, 0, 0, self.mouseButton, 1);
 }
 - (void)touchesEnded:(NSSet *)t withEvent:(UIEvent *)e {
-    self.highlighted = NO;
+    self.alpha = 1.0f;
     if (self.lwjglKey >= 0) mcl_post_key((unsigned short)self.lwjglKey, 0, 0);
     else mcl_post_mouse(0, 0, 0, self.mouseButton, 0);
 }
@@ -57,14 +60,13 @@ extern void mcl_post_mouse(int dx, int dy, int dz, int button, int down);
     return self;
 }
 
-- (PadButton *)btn:(NSString *)title x:(CGFloat)x y:(CGFloat)w0 size:(CGFloat)s
+- (PadButton *)btn:(NSString *)title x:(CGFloat)x y:(CGFloat)y size:(CGFloat)s
               key:(int)key mouse:(int)mouse {
-    (void)w0;
     PadButton *b = [PadButton buttonWithType:UIButtonTypeCustom];
     b.frame = CGRectMake(x, y, s, s);
     [b setTitle:title forState:UIControlStateNormal];
     [b setTitleColor:[UIColor colorWithWhite:1.0 alpha:0.85] forState:UIControlStateNormal];
-    b.titleLabel.fontSize = 14.0f;
+    b.titleLabel.font = [UIFont systemFontOfSize:13.0f];
     b.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.14];
     b.layer.cornerRadius = 8.0f;
     b.layer.borderWidth = 1.0f;
