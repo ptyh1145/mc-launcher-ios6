@@ -20,6 +20,11 @@
 #include <sys/syscall.h>
 #include <unistd.h>
 
+/* Darwin/iOS 6 headers only spell this MAP_ANON */
+#ifndef MAP_ANONYMOUS
+#define MAP_ANONYMOUS MAP_ANON
+#endif
+
 typedef int (*mcl_code_fn)(void);
 
 static const unsigned char ARM_MOV_R0_42[] = { 0x2A, 0x00, 0xA0, 0xE3 }; /* 0xE3A0002A */
