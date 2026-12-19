@@ -18,6 +18,7 @@
 #include <errno.h>
 #include <sys/mman.h>
 #include <sys/syscall.h>
+#include <libkern/OSCacheControl.h>
 #include <unistd.h>
 
 /* Darwin/iOS 6 headers only spell this MAP_ANON */
@@ -34,7 +35,7 @@ static int try_region(void *p, long size, const char *label) {
     unsigned char *code = (unsigned char *)p;
     memcpy(code, ARM_MOV_R0_42, 4);
     memcpy(code + 4, ARM_BX_LR, 4);
-    __builtin___clear_cache((char *)code, (char *)code + 8);
+    sys_icache_invalidate((char *)code, 8);
 
     mcl_code_fn fn = (mcl_code_fn)(void *)code;
     int r = fn();
@@ -59,7 +60,7 @@ void mcl_jit_probe(void) {
         if (mprotect(a, (size_t)page, PROT_READ | PROT_EXEC) != 0) {
             printf("[jitprobe] A mprotect(RX) failed: %s\n", strerror(errno));
         } else {
-            __builtin___clear_cache((char *)a, (char *)a + 8);
+            sys_icache_invalidate((char *)a, 8);
             int r = ((mcl_code_fn)a)();
             printf("[jitprobe] A mmap RW + mprotect RX -> %d %s\n", r,
                    r == 42 ? "OK (JIT WORKS)" : "WRONG VALUE");
