@@ -66,13 +66,26 @@
 
 - (void)layoutSubviews { [self setupBuffers]; }
 
+- (void)bindGL {
+    [EAGLContext setCurrentContext:_ctx];
+    glBindFramebufferOES(GL_FRAMEBUFFER_OES, _fb);
+    glBindRenderbufferOES(GL_RENDERBUFFER_OES, _rb);
+}
+
+/* Only reallocate the colour renderbuffer when the drawable actually changed
+ * size. renderbufferStorage DISCARDS its contents, so doing it every frame
+ * erased everything the game had just drawn (300 frames presented, all blank). */
 - (void)swapPresent {
     if (![EAGLContext setCurrentContext:_ctx]) return;
+    glBindFramebufferOES(GL_FRAMEBUFFER_OES, _fb);
     glBindRenderbufferOES(GL_RENDERBUFFER_OES, _rb);
-    [_ctx renderbufferStorage:GL_RENDERBUFFER_OES fromDrawable:(CAEAGLLayer *)self.layer];
-    glFramebufferRenderbufferOES(GL_FRAMEBUFFER_OES, GL_COLOR_ATTACHMENT0_OES, GL_RENDERBUFFER_OES, _rb);
-    glGetRenderbufferParameterivOES(GL_RENDERBUFFER_OES, GL_RENDERBUFFER_WIDTH_OES, &_w);
-    glGetRenderbufferParameterivOES(GL_RENDERBUFFER_OES, GL_RENDERBUFFER_HEIGHT_OES, &_h);
+    GLint pw = (GLint)self.layer.bounds.size.width, ph = (GLint)self.layer.bounds.size.height;
+    if (pw != _w || ph != _h) {
+        [_ctx renderbufferStorage:GL_RENDERBUFFER_OES fromDrawable:(CAEAGLLayer *)self.layer];
+        glFramebufferRenderbufferOES(GL_FRAMEBUFFER_OES, GL_COLOR_ATTACHMENT0_OES, GL_RENDERBUFFER_OES, _rb);
+        glGetRenderbufferParameterivOES(GL_RENDERBUFFER_OES, GL_RENDERBUFFER_WIDTH_OES, &_w);
+        glGetRenderbufferParameterivOES(GL_RENDERBUFFER_OES, GL_RENDERBUFFER_HEIGHT_OES, &_h);
+    }
     glViewport(0, 0, _w, _h);
     [_ctx presentRenderbuffer:GL_RENDERBUFFER_OES];
 }
